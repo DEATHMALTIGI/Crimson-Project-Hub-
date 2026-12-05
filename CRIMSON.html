@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#7a0916">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CRIMSON EMU">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%237a0916'/%3E%3Cstop offset='100%25' stop-color='%230d0002'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='110' fill='url(%23g)'/%3E%3Crect x='24' y='24' width='464' height='464' rx='90' fill='none' stroke='%23ff2a4b' stroke-width='18'/%3E%3Crect x='136' y='96' width='240' height='320' rx='26' fill='%23180205' stroke='%23ff2a4b' stroke-width='18'/%3E%3Cline x1='180' y1='156' x2='332' y2='156' stroke='%23ff2a4b' stroke-width='18' stroke-linecap='round'/%3E%3Cline x1='180' y1='206' x2='332' y2='206' stroke='%23ff2a4b' stroke-width='18' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='316' r='34' fill='%23ff2a4b'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23180205'/%3E%3Crect x='136' y='96' width='240' height='320' rx='26' fill='%230d0002' stroke='%23ff2a4b' stroke-width='20'/%3E%3Cline x1='180' y1='156' x2='332' y2='156' stroke='%23ff2a4b' stroke-width='20' stroke-linecap='round'/%3E%3Cline x1='180' y1='206' x2='332' y2='206' stroke='%23ff2a4b' stroke-width='20' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='316' r='36' fill='%23ff2a4b'/%3E%3C/svg%3E">
+<title>CRIMSON EMU — Multi-Console Web</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{background:radial-gradient(circle at center,#7a0916 0%,#0d0002 100%);color:#fff;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;height:100dvh;width:100vw;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:12px;touch-action:manipulation}
+#menu-card{background:rgba(18,2,5,.92);border:1.5px solid #ff2a4b;box-shadow:0 0 30px rgba(255,42,75,.35),inset 0 0 20px rgba(255,42,75,.15);border-radius:18px;padding:24px 22px;width:100%;max-width:420px;max-height:100%;overflow-y:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:10}
+.top-badge{background:rgba(255,42,75,.15);border:1px solid rgba(255,42,75,.5);color:#ff5c77;font-size:.72rem;font-weight:700;letter-spacing:1.5px;padding:5px 14px;border-radius:6px;text-transform:uppercase}
+h1{font-size:2rem;font-weight:800;letter-spacing:2px;color:#fff;text-shadow:0 0 12px rgba(255,42,75,.6)}
+p.subtitle{font-size:.88rem;color:#d4b8bd;line-height:1.35}
+select{width:100%;background:#1c0307;color:#fff;border:1px solid rgba(255,42,75,.6);padding:11px 12px;border-radius:10px;font-size:.9rem;outline:0;cursor:pointer;text-align:center;text-align-last:center}
+.perf-toggle{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.82rem;color:#e0c3c8;cursor:pointer}
+.perf-toggle input{accent-color:#ff2a4b;width:16px;height:16px;cursor:pointer}
+.btn-3d{width:100%;background:linear-gradient(180deg,#ff2a4b 0%,#c40e2b 100%);border:0;border-radius:10px;color:#fff;font-size:1rem;font-weight:800;letter-spacing:1.2px;padding:14px 20px;cursor:pointer;box-shadow:0 5px 0 #750516,0 8px 20px rgba(0,0,0,.6);transition:transform .1s ease,box-shadow .1s ease;display:flex;align-items:center;justify-content:center;gap:10px;text-transform:uppercase;margin-bottom:4px}
+.btn-3d:active{transform:translateY(4px);box-shadow:0 1px 0 #750516,0 4px 10px rgba(0,0,0,.6)}
+.tip{font-size:.76rem;color:#a88288}
+#error-msg{color:#ff6b81;font-size:.8rem;font-weight:600;line-height:1.3}
+#error-msg:empty{display:none}
+@media(max-height:520px){body{padding:6px}#menu-card{padding:12px 16px;gap:7px;max-width:460px}.top-badge{font-size:.62rem;padding:3px 10px}h1{font-size:1.4rem}p.subtitle{font-size:.78rem}select{padding:7px 10px;font-size:.82rem}.perf-toggle{font-size:.76rem}.btn-3d{padding:9px 16px;font-size:.88rem;box-shadow:0 3px 0 #750516,0 5px 12px rgba(0,0,0,.6)}.tip{display:none}}
+#game-container{display:none;position:fixed;inset:0;width:100vw;height:100dvh;background:#000}
+#game{width:100%;height:100%}
+</style>
+</head>
+<body>
+<div id="menu-card">
+<div class="top-badge" id="system-badge">SISTEMA MULTI-CONSOLE • WEB</div>
+<h1>CRIMSON EMU</h1>
+<p class="subtitle">Insira um arquivo de jogo para iniciar</p>
+<select id="console-select" aria-label="Selecionar Console">
+<option value="auto">Detecção Automática (Pela Extensão)</option>
+<option value="snes">Super Nintendo — SNES (.sfc, .smc, .002)</option>
+<option value="nes">Nintendo — NES (.nes)</option>
+<option value="gb">Game Boy / Color (.gb, .gbc)</option>
+<option value="gba">Game Boy Advance — GBA (.gba)</option>
+<option value="n64">Nintendo 64 — N64 (.z64, .n64, .v64)</option>
+<option value="segaMD">Mega Drive / Genesis (.md, .gen, .smd)</option>
+<option value="segaSaturn">Sega Saturn (.chd, .cue, .iso, .zip)</option>
+<option value="psx">PlayStation 1 — PS1 (.pbp, .chd, .cue, .iso)</option>
+<option value="psp">PlayStation Portable — PSP (.iso, .cso)</option>
+</select>
+<label class="perf-toggle"><input type="checkbox" id="fast-mode" checked>Modo Turbo / 60 FPS (Recomendado para celular)</label>
+<label for="rom-input" class="btn-3d" id="insert-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="16" y2="10"></line><circle cx="12" cy="16" r="1.5"></circle></svg>INSERIR CARTUCHO</label>
+<input type="file" id="rom-input" style="position:fixed;left:-9999px;opacity:0">
+<div id="error-msg"></div>
+<p class="tip">Dica: Vire o celular na horizontal após carregar</p>
+</div>
+<div id="game-container"><div id="game"></div></div>
+<script>
+(function(){var r=document.getElementById('rom-input'),c=document.getElementById('console-select'),f=document.getElementById('fast-mode'),b=document.getElementById('system-badge'),e=document.getElementById('error-msg'),m=document.getElementById('menu-card'),g=document.getElementById('game-container'),S={snes:{l:'SUPER NINTENDO • 16-BIT',m:65536,x:['smc','sfc','fig','swc']},nes:{l:'NINTENDO NES • 8-BIT',m:16384,x:['nes']},gb:{l:'GAME BOY / COLOR • PORTÁTIL',m:16384,x:['gb','gbc']},gba:{l:'GAME BOY ADVANCE • 32-BIT',m:65536,x:['gba']},n64:{l:'NINTENDO 64 • 64-BIT',m:1048576,x:['z64','n64','v64']},segaMD:{l:'MEGA DRIVE • 16-BIT',m:65536,x:['md','gen','smd']},segaSaturn:{l:'SEGA SATURN • 32-BIT',m:5242880,x:[]},psx:{l:'PLAYSTATION 1 • 32-BIT',m:5242880,x:['pbp']},psp:{l:'PLAYSTATION PORTABLE • PSP',m:10485760,x:['cso']}},X=['iso','bin','cue','chd','zip','7z'];function D(x){for(var k in S)if(S[k].x.indexOf(x)!==-1)return k;return null}c.addEventListener('change',function(){var v=c.value;b.textContent=S[v]?S[v].l:'SISTEMA MULTI-CONSOLE • WEB';e.textContent=''});r.addEventListener('change',function(ev){e.textContent='';var file=ev.target.files[0];if(!file)return;var d=file.name.lastIndexOf('.'),x=d!==-1?file.name.slice(d+1).toLowerCase():'',n=/^[0-9]{3}$/.test(x),core=c.value;if(core==='auto'){core=D(x);if(!core){e.textContent=(X.indexOf(x)!==-1||n)?'Para arquivos .'+x.toUpperCase()+', selecione o console na lista acima.':'Formato '+(x?'.'+x.toUpperCase():'desconhecido')+' não suportado.';r.value='';return}}else if(!x||(!D(x)&&X.indexOf(x)===-1&&!n)){e.textContent='Formato '+(x?'.'+x.toUpperCase():'desconhecido')+' não suportado.';r.value='';return}var min=S[core]?S[core].m:16384;if(file.size<min){e.textContent='Arquivo inválido ou pequeno (mínimo: '+Math.round(min/1024)+' KB).';r.value='';return}var cdn=['https:/','cdn.emulatorjs.org','stable','data',''].join('/');window.EJS_player='#game';window.EJS_core=core;window.EJS_gameName=d!==-1?file.name.slice(0,d):file.name;window.EJS_gameUrl=URL.createObjectURL(file);window.EJS_pathtodata=cdn;window.EJS_color='#ff2a4b';window.EJS_language='pt-BR';window.EJS_threads=false;window.EJS_startOnLoaded=true;window.EJS_onGameExit=function(){location.reload()};if(f.checked)window.EJS_defaultOptions={shader:'disabled',vsync:'disabled',audio_latency:'128'};m.style.display='none';g.style.display='block';var s=document.createElement('script');s.src=cdn+'loader.js';s.onerror=function(){alert('Erro ao carregar o EmulatorJS. Verifique sua internet.');location.reload()};document.body.appendChild(s)});document.addEventListener('contextmenu',function(ev){ev.preventDefault()})})();
+</script>
+</body>
+</html>
