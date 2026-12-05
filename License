@@ -1,0 +1,11 @@
+Copyright (c) 2026 DEATHMALTIGI / CRIMSON EMU. Todos os direitos reservados.
+
+TERMOS DE USO E VISUALIZAÇÃO DE CÓDIGO (SOURCE-AVAILABLE):
+
+1. Visualização e Modificação Local: É permitido visualizar o código-fonte deste repositório, baixá-lo e modificá-lo exclusivamente para uso pessoal, estudo ou testes locais no próprio dispositivo.
+
+2. Proibição de Redistribuição e Hospedagem: É estritamente proibido publicar, hospedar, espelhar ou distribuir este código-fonte ou a interface visual (no todo ou em parte) em qualquer outro site, servidor, aplicativo ou repositório público (incluindo forks ou páginas no GitHub Pages), sem autorização expressa e por escrito do autor.
+
+3. Isenção de Responsabilidade: Este software atua exclusivamente como uma interface de leitura local no navegador do usuário, não hospedando, transmitindo ou distribuindo qualquer arquivo de jogo (ROM), BIOS ou conteúdo de terceiros. O autor não possui qualquer vínculo ou responsabilidade sobre os arquivos selecionados e executados localmente pelos usuários, sendo de inteira responsabilidade do usuário garantir que possui os direitos legais sobre os arquivos utilizados.
+
+4. Componentes de Terceiros: Este projeto carrega externamente a biblioteca EmulatorJS, que permanece sujeita aos termos de sua própria licença (GNU GPLv3).
