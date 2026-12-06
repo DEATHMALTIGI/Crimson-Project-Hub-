@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0d0002">
+<title>CRIMSON SOUND</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+body{height:100dvh;overflow:hidden;font-family:system-ui,sans-serif;background:radial-gradient(circle,#7a0916,#0d0002);color:#fff;display:flex;align-items:center;justify-content:center}
+.app{width:min(95vw,430px);height:min(94dvh,740px);background:rgba(13,0,2,.92);border:2px solid #ff2a4b;border-radius:18px;box-shadow:0 0 28px rgba(255,42,75,.4);display:flex;flex-direction:column;overflow:hidden}
+.top,.srch,.prog,.ctrls{display:flex;align-items:center;gap:8px;padding:10px 14px}
+.top{justify-content:space-between;border-bottom:1px solid rgba(255,42,75,.25)}
+h1{font-size:1.1rem;font-weight:900;letter-spacing:2px;text-shadow:0 0 10px #ff2a4b}
+button{background:#240308;color:#ffb3bf;border:1px solid rgba(255,42,75,.45);border-radius:8px;padding:7px 10px;font-size:.74rem;font-weight:800;cursor:pointer}
+button.on,.btn3d{background:#ff2a4b;color:#fff;border:none;box-shadow:0 4px 0 #9e0b22}
+.btn3d:active{transform:translateY(3px);box-shadow:0 1px 0 #9e0b22}
+input[type=text]{flex:1;background:#1a0206;border:1px solid rgba(255,42,75,.45);border-radius:8px;padding:8px 10px;color:#fff;font-size:.82rem;outline:none}
+.lib{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;cursor:pointer;font-size:.82rem}
+.row.act{background:rgba(255,42,75,.25);border:1px solid rgba(255,42,75,.5);color:#ff6b81;font-weight:700}
+.t-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deck{background:#0a0001;border-top:2px solid #ff2a4b;padding:10px 0 14px}
+.np{display:flex;align-items:center;gap:10px;padding:0 14px 6px}
+canvas{border:1.5px solid #ff2a4b;border-radius:8px;background:#1a0206}
+input[type=range]{flex:1;accent-color:#ff2a4b;height:5px}
+.ctrls{justify-content:space-between}
+#play{flex:1;max-width:120px;padding:10px;font-size:.88rem}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><h1>CRIMSON SOUND</h1><div><button id="clr">Limpar</button> <button class="btn3d" id="add">+ Músicas</button></div></div>
+  <div class="srch"><input type="text" id="q" placeholder="Buscar..."><button class="on" id="tAll">Todas</button><button id="tFav">♥</button></div>
+  <div class="lib" id="lib"></div>
+  <div class="deck">
+    <div class="np"><canvas id="vz" width="46" height="46"></canvas><div class="t-name" id="npT">Crimson Synthwave</div><button id="npF">♡</button></div>
+    <div class="prog"><span id="tc">0:00</span><input type="range" id="sk" value="0" step="0.1"><span id="td">∞</span></div>
+    <div class="ctrls"><button id="shf">SHUF</button><button id="prv">◀◀</button><button class="btn3d" id="play">PLAY</button><button id="nxt">▶▶</button><button id="rep">REP:0</button></div>
+  </div>
+</div>
+<input type="file" id="fi" accept="audio/*" multiple hidden>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),au=new Audio(),cx=$('vz').getContext('2d');
+const BUILT=[
+  {id:'s1',n:'Crimson Drive [Dark Synth]',d:'SYNTH',f:0,sy:0,bpm:122,m:[220,261.6,329.6,392,329.6,293.7,261.6,246.9],b:[55,55,65.4,65.4,49,49,55,55],w:'sawtooth'},
+  {id:'s2',n:'Midnight Escape [8-Bit]',d:'8-BIT',f:0,sy:1,bpm:138,m:[329.6,0,392,493.9,440,392,329.6,293.7,261.6,293.7,329.6,0,392,329.6,293.7,246.9],b:[82.4,82.4,65.4,65.4,73.4,73.4,61.7,61.7],w:'square'},
+  {id:'s3',n:'Velvet Abyss [Lo-Fi Chill]',d:'CHILL',f:0,sy:2,bpm:86,m:[261.6,329.6,392,493.9,440,392,329.6,293.7],b:[65.4,0,65.4,0,55,0,58.3,0],w:'triangle'}
+];
+let db,tr=[...BUILT],cid='s1',shf=0,rep=0,favOnly=0,ac,an,da,vr=0,tmr=null,stp=0,playing=0;
+const fmt=s=>isFinite(s)?`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`:'∞';
+const openDB=()=>new Promise(r=>{const q=indexedDB.open('CS_DB',1);q.onupgradeneeded=e=>e.target.result.createObjectStore('t',{keyPath:'id'});q.onsuccess=e=>{db=e.target.result;r()}});
+const save=x=>!x.d.includes('BIT')&&!x.d.includes('SYNTH')&&!x.d.includes('CHILL')&&db&&db.transaction('t','readwrite').objectStore('t').put({id:x.id,n:x.n,f:x.f,d:x.d,b:x.b});
+const viz=()=>{if(!vr){ac=new(window.AudioContext||window.webkitAudioContext)();const s=ac.createMediaElementSource(au);an=ac.createAnalyser();an.fftSize=32;s.connect(an);an.connect(ac.destination);da=new Uint8Array(an.frequencyBinCount);vr=1;loop()}};
+const loop=()=>{requestAnimationFrame(loop);cx.fillStyle='#1a0206';cx.fillRect(0,0,46,46);if(!an)return;an.getByteFrequencyData(da);for(let i=0;i<7;i++){const h=Math.max(4,da[i]/255*38);cx.fillStyle='#ff2a4b';cx.fillRect(3+i*6,42-h,4.5,h)}};
+const stopSynth=()=>{clearInterval(tmr);tmr=null};
+const tone=(freq,type,dur,vol)=>{if(!freq||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),fl=ac.createBiquadFilter();o.type=type;o.frequency.value=freq;fl.type='lowpass';fl.frequency.value=type==='sawtooth'?1100:2400;g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(fl);fl.connect(an);o.connect(g);g.connect(an);o.start();o.stop(ac.currentTime+dur)};
+const kick=()=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,ac.currentTime);o.frequency.exponentialRampToValueAtTime(32,ac.currentTime+.14);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.15);o.connect(g);g.connect(an);o.start();o.stop(ac.currentTime+.16)};
+const startSynth=x=>{stopSynth();stp=0;const ms=60000/x.bpm/2;const tick=()=>{const mf=x.m[stp%x.m.length],bf=x.b[Math.floor(stp/2)%x.b.length];if(mf)tone(mf,x.w,ms/1000*.9,.06);if(stp%2===0&&bf)tone(bf,'triangle',ms/1000*1.8,.12);if(stp%4===0)kick();stp++};tick();tmr=setInterval(tick,ms)};
+const render=()=>{
+  const s=$('q').value.toLowerCase(),f=tr.filter(x=>(!favOnly||x.f)&&x.n.toLowerCase().includes(s));
+  $('lib').innerHTML='';
+  f.forEach((x,i)=>{
+    const d=document.createElement('div');d.className='row'+(x.id===cid?' act':'');
+    d.innerHTML=`<span>${i+1}</span><div class="t-name">${x.n}</div><small>${x.d}</small><button>${x.f?'♥':'♡'}</button>`;
+    d.onclick=e=>{if(e.target.tagName==='BUTTON'){x.f=!x.f;save(x);upFav();render()}else play(x.id)};
+    $('lib').appendChild(d);
+  });
+};
+const upFav=()=>{const c=tr.find(x=>x.id===cid);$('npF').textContent=c&&c.f?'♥':'♡';$('npF').className=c&&c.f?'on':''};
+const play=id=>{
+  const x=tr.find(k=>k.id===id);if(!x)return;cid=id;viz();if(ac.state==='suspended')ac.resume();
+  au.pause();stopSynth();$('npT').textContent=x.n;upFav();playing=1;$('play').textContent='PAUSE';
+  if(x.sy!==undefined){$('tc').textContent='LIVE';$('td').textContent='∞';$('sk').value=100;startSynth(x)}
+  else{au.src=x.u;au.play()}
+  render();
+};
+const step=d=>{if(shf&&tr.length>1)return play(tr[Math.floor(Math.random()*tr.length)].id);const i=tr.findIndex(x=>x.id===cid);play(tr[(i+d+tr.length)%tr.length].id)};
+$('add').onclick=()=>{$('fi').value='';$('fi').click()};
+$('fi').onchange=e=>{[...e.target.files].forEach((f,k)=>{const u=URL.createObjectURL(f),x={id:Date.now()+k+Math.random(),n:f.name.replace(/\.[^/.]+$/,''),u,b:f,f:0,d:'--:--'};save(x);const a=new Audio(u);a.onloadedmetadata=()=>{x.d=fmt(a.duration);save(x);render()};tr.push(x)});render()};
+$('clr').onclick=()=>{if(tr.length>BUILT.length&&confirm('Apagar músicas adicionadas?')){au.pause();stopSynth();tr.filter(x=>x.u).forEach(x=>URL.revokeObjectURL(x.u));tr=[...BUILT];db.transaction('t','readwrite').objectStore('t').clear();play('s1')}};
+$('play').onclick=()=>{const x=tr.find(k=>k.id===cid)||tr[0];viz();if(ac.state==='suspended')ac.resume();if(playing){au.pause();stopSynth();playing=0;$('play').textContent='PLAY'}else play(x.id)};
+$('prv').onclick=()=>au.currentTime>3?au.currentTime=0:step(-1);
+$('nxt').onclick=()=>step(1);
+$('shf').onclick=()=>{shf=!shf;$('shf').classList.toggle('on',shf)};
+$('rep').onclick=()=>{rep=(rep+1)%3;$('rep').classList.toggle('on',rep>0);$('rep').textContent='REP:'+rep};
+$('npF').onclick=()=>{const c=tr.find(x=>x.id===cid);if(c){c.f=!c.f;save(c);upFav();render()}};
+$('q').oninput=render;
+$('tAll').onclick=()=>{favOnly=0;$('tAll').className='on';$('tFav').className='';render()};
+$('tFav').onclick=()=>{favOnly=1;$('tFav').className='on';$('tAll').className='';render()};
+au.ontimeupdate=()=>{$('tc').textContent=fmt(au.currentTime);$('td').textContent=fmt(au.duration);if(au.duration)$('sk').value=au.currentTime/au.duration*100};
+$('sk').oninput=()=>{if(au.duration)au.currentTime=$('sk').value/100*au.duration};
+au.onended=()=>rep===2?(au.currentTime=0,au.play()):(rep===1||tr.findIndex(x=>x.id===cid)<tr.length-1)?step(1):(playing=0,$('play').textContent='PLAY');
+openDB().then(()=>{const q=db.transaction('t').objectStore('t').getAll();q.onsuccess=()=>{tr=[...BUILT,...(q.result||[]).map(s=>({...s,u:URL.createObjectURL(s.b)}))];render()}});
+})();
+</script>
+</body>
+</html>
+
