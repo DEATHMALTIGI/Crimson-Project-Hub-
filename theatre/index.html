@@ -16,17 +16,19 @@ html,body{width:100%;height:100vh;height:100dvh;overflow:hidden;background:radia
 .header-box{text-align:center;flex-shrink:0}
 .title{font-size:24px;font-weight:900;letter-spacing:2px;color:#ff2a4b;text-shadow:0 0 14px rgba(255,42,75,.75)}
 .subtitle{font-size:10px;letter-spacing:2.4px;color:#d99aa3;margin-top:3px;font-weight:700}
-.screen-wrap{position:relative;flex:1;min-height:140px;background:#050001;border:1.5px solid #8f0b1e;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 24px #000}
-video#vid{width:100%;height:100%;display:block;object-fit:contain;background:#000;transition:filter .15s ease}
-canvas#hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.fx-clean{filter:none}
-.fx-vhs{filter:contrast(1.22) saturate(1.32) drop-shadow(2px 0 0 rgba(255,0,50,0.45)) drop-shadow(-2px 0 0 rgba(0,255,255,0.45))}
-.fx-crt{filter:contrast(1.28) brightness(1.06) drop-shadow(1px 0 0 rgba(255,0,40,0.35)) drop-shadow(-1px 0 0 rgba(0,220,255,0.35))}
-.fx-cctv{filter:grayscale(100%) sepia(100%) hue-rotate(85deg) saturate(260%) contrast(1.35)}
-.fx-nv{filter:grayscale(100%) sepia(100%) hue-rotate(78deg) saturate(480%) brightness(1.25) contrast(1.5)}
-.fx-noir{filter:grayscale(100%) contrast(1.55) brightness(.95)}
-.fx-glitch{filter:contrast(1.5) saturate(1.8) hue-rotate(15deg) drop-shadow(6px 0 0 rgba(255,0,60,0.75)) drop-shadow(-6px 0 0 rgba(0,255,255,0.75))!important}
-.placeholder{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center;gap:8px;background:radial-gradient(circle,rgba(94,7,18,.25),rgba(5,0,1,.95))}
+.screen-wrap{position:relative;flex:1;min-height:140px;background:#000;border:1.5px solid #8f0b1e;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+video#vid{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+.fx-layer{position:absolute;inset:0;pointer-events:none;z-index:2}
+.fx-clean{display:none}
+.fx-vhs{background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0px,rgba(0,0,0,.28) 1px,transparent 1px,transparent 3px),linear-gradient(90deg,rgba(255,0,60,.16),transparent 18%,transparent 82%,rgba(0,255,255,.16));box-shadow:inset 0 0 35px rgba(0,0,0,.75)}
+.fx-crt{background:repeating-linear-gradient(0deg,rgba(0,0,0,.38) 0px,rgba(0,0,0,.38) 2px,transparent 2px,transparent 4px),radial-gradient(circle,transparent 52%,rgba(0,0,0,.85) 100%)}
+.fx-cctv{background:rgba(40,255,110,.32);mix-blend-mode:multiply;box-shadow:inset 0 0 40px rgba(0,20,0,.85)}
+.fx-nv{background:rgba(30,255,60,.55);mix-blend-mode:hard-light;box-shadow:inset 0 0 45px rgba(0,30,0,.9)}
+.fx-noir{background:#000;mix-blend-mode:saturation;box-shadow:inset 0 0 40px rgba(0,0,0,.85)}
+.fx-glitch{background:repeating-linear-gradient(0deg,rgba(255,0,60,.32) 0px,rgba(0,255,255,.32) 3px,transparent 3px,transparent 7px)!important;mix-blend-mode:screen!important}
+.osd-layer{position:absolute;inset:0;pointer-events:none;z-index:3;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;font-family:monospace;font-weight:800;font-size:12px;color:#fff;text-shadow:1px 1px 2px #000,-1px -1px 2px #000}
+.osd-row{display:flex;justify-content:space-between;align-items:center}
+.placeholder{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center;gap:8px;background:radial-gradient(circle,rgba(94,7,18,.25),rgba(5,0,1,.95))}
 .placeholder span{font-size:28px;filter:drop-shadow(0 0 8px #ff2a4b)}
 .placeholder p{font-size:11px;color:#b8848c;letter-spacing:.5px}
 .label{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#ff2a4b;margin-bottom:5px;display:block}
@@ -61,8 +63,18 @@ canvas#hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     </div>
 
     <div class="screen-wrap" id="screenWrap">
-      <video id="vid" class="fx-vhs" playsinline webkit-playsinline preload="auto"></video>
-      <canvas id="hud"></canvas>
+      <video id="vid" playsinline webkit-playsinline preload="metadata"></video>
+      <div class="fx-layer fx-vhs" id="fxLayer"></div>
+      <div class="osd-layer" id="osdLayer" style="display:none">
+        <div class="osd-row">
+          <span id="osdTopLeft">PLAY ▶</span>
+          <span id="osdTopRight"></span>
+        </div>
+        <div class="osd-row">
+          <span id="osdBotLeft">SLP 00:00</span>
+          <span id="osdBotRight">OCT. 31 1998</span>
+        </div>
+      </div>
       <div class="placeholder" id="emptyState">
         <span>📼</span>
         <p id="statusTxt">NENHUMA FITA CARREGADA</p>
@@ -79,11 +91,11 @@ canvas#hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
       <label class="label" for="fxSelect">SELECIONE O FILTRO DE IMAGEM</label>
       <div class="select-wrap">
         <select id="fxSelect" class="select-box">
-          <option value="vhs">📼 VHS 1998 (Aberração RGB + Estática)</option>
-          <option value="crt">📺 TV de Tubo CRT (Scanlines + Vinheta)</option>
+          <option value="vhs">📼 VHS 1998 (Scanlines + RGB + Data)</option>
+          <option value="crt">📺 TV de Tubo CRT (Tubular + Vinheta)</option>
           <option value="cctv">📹 Câmera CCTV (Segurança + Timestamp)</option>
           <option value="nv">🟢 Night Vision (Visão Noturna Militar)</option>
-          <option value="noir">🎬 Cinema Noir (P&B Alto Contraste)</option>
+          <option value="noir">🎬 Cinema Noir (Preto e Branco)</option>
           <option value="clean">✨ Modo Limpo (Original HD)</option>
         </select>
       </div>
@@ -119,8 +131,12 @@ canvas#hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 <script>
 (()=>{
   const vid = document.getElementById('vid');
-  const hud = document.getElementById('hud');
-  const ctx = hud.getContext('2d');
+  const fxLayer = document.getElementById('fxLayer');
+  const osdLayer = document.getElementById('osdLayer');
+  const osdTL = document.getElementById('osdTopLeft');
+  const osdTR = document.getElementById('osdTopRight');
+  const osdBL = document.getElementById('osdBotLeft');
+  const osdBR = document.getElementById('osdBotRight');
   const screenWrap = document.getElementById('screenWrap');
   const emptyState = document.getElementById('emptyState');
   const fxSelect = document.getElementById('fxSelect');
@@ -135,19 +151,8 @@ canvas#hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 
   let objectUrl = null;
   let isSeeking = false;
-  let frame = 0;
   let forceGlitch = 0;
   let isFill = false;
-
-  const noiseCv = document.createElement('canvas');
-  noiseCv.width = 128; noiseCv.height = 128;
-  const nCtx = noiseCv.getContext('2d');
-  const nImg = nCtx.createImageData(128, 128);
-  for (let i = 0; i < nImg.data.length; i += 4) {
-    const v = Math.random() > 0.5 ? 255 : 0;
-    nImg.data[i] = v; nImg.data[i+1] = v; nImg.data[i+2] = v; nImg.data[i+3] = 24;
-  }
-  nCtx.putImageData(nImg, 0, 0);
 
   function fmtTime(s) {
     if (!isFinite(s) || s < 0) return '00:00';
@@ -156,82 +161,39 @@ canvas#hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
   }
 
-  function syncHudSize() {
-    const rect = screenWrap.getBoundingClientRect();
-    const w = Math.max(100, Math.floor(rect.width));
-    const h = Math.max(100, Math.floor(rect.height));
-    if (hud.width !== w || hud.height !== h) {
-      hud.width = w;
-      hud.height = h;
+  function updateOverlay() {
+    fxLayer.className = 'fx-layer ' + (forceGlitch > 0 ? 'fx-glitch' : 'fx-' + currentFx);
+
+    if (!vid.src || currentFx === 'clean' || currentFx === 'crt' || currentFx === 'noir') {
+      osdLayer.style.display = 'none';
+      return;
     }
-  }
 
-  function drawHud() {
-    syncHudSize();
-    const w = hud.width, h = hud.height;
-    ctx.clearRect(0, 0, w, h);
-
-    if (!vid.src) return;
-
+    osdLayer.style.display = 'flex';
     if (currentFx === 'vhs') {
-      ctx.drawImage(noiseCv, (frame * 19) % 64, (frame * 29) % 64, 64, 64, 0, 0, w, h);
-
-      if (Math.random() < 0.08 || forceGlitch > 0) {
-        const y = Math.random() * h;
-        ctx.fillStyle = 'rgba(255,255,255,0.16)';
-        ctx.fillRect(0, y, w, 4 + Math.random() * 10);
-      }
-
-      ctx.fillStyle = 'rgba(0,0,0,0.22)';
-      for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
-
-      const fs = Math.max(12, Math.floor(h * 0.055));
-      ctx.font = `bold ${fs}px monospace`;
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = '#000';
-      ctx.shadowBlur = 4;
-      ctx.fillText(vid.paused ? 'PAUSE ❚❚' : 'PLAY ▶', 12, fs + 8);
-      ctx.fillText(`SLP  ${fmtTime(vid.currentTime)}`, 12, h - 12);
-      ctx.textAlign = 'right';
-      ctx.fillText('OCT. 31 1998', w - 12, h - 12);
-      ctx.textAlign = 'left';
-      ctx.shadowBlur = 0;
-    } else if (currentFx === 'crt') {
-      ctx.fillStyle = 'rgba(0,0,0,0.34)';
-      for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1.5);
-      const g = ctx.createRadialGradient(w/2, h/2, h*0.28, w/2, h/2, w*0.65);
-      g.addColorStop(0, 'rgba(0,0,0,0)');
-      g.addColorStop(1, 'rgba(0,0,0,0.75)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
+      osdLayer.style.color = '#ffffff';
+      osdTL.textContent = vid.paused ? 'PAUSE ❚❚' : 'PLAY ▶';
+      osdTR.textContent = 'SP';
+      osdBL.textContent = `SLP ${fmtTime(vid.currentTime)}`;
+      osdBR.textContent = 'OCT. 31 1998';
     } else if (currentFx === 'cctv' || currentFx === 'nv') {
-      ctx.drawImage(noiseCv, (frame * 23) % 64, (frame * 17) % 64, 64, 64, 0, 0, w, h);
-      const fs = Math.max(11, Math.floor(h * 0.045));
-      ctx.font = `bold ${fs}px monospace`;
-      ctx.fillStyle = currentFx === 'nv' ? '#7dff5e' : '#c8ffd4';
-      ctx.shadowColor = '#000';
-      ctx.shadowBlur = 4;
+      osdLayer.style.color = currentFx === 'nv' ? '#7dff5e' : '#c8ffd4';
       const now = new Date();
-      const tag = currentFx === 'nv' ? 'NVG-MODE // IR-ON' : 'CAM-01 [REC ●]';
-      ctx.fillText(`${tag}  ${now.toLocaleDateString('pt-BR')} ${now.toTimeString().slice(0,8)}`, 10, fs + 8);
-      ctx.shadowBlur = 0;
+      osdTL.textContent = currentFx === 'nv' ? 'NVG-MODE // IR-ON' : 'CAM-01 [REC ●]';
+      osdTR.textContent = now.toTimeString().slice(0, 8);
+      osdBL.textContent = now.toLocaleDateString('pt-BR');
+      osdBR.textContent = 'CH-01';
     }
   }
 
   function loop() {
-    frame++;
     if (forceGlitch > 0) {
       forceGlitch--;
-      vid.style.transform = `translateX(${(Math.random() - 0.5) * 14}px)`;
+      vid.style.transform = `translateX(${(Math.random() - 0.5) * 12}px)`;
       if (forceGlitch === 0) vid.style.transform = 'none';
     }
 
-    const targetClass = forceGlitch > 0 ? 'fx-glitch' : 'fx-' + currentFx;
-    if (vid.className !== targetClass) {
-      vid.className = targetClass;
-    }
-
-    drawHud();
+    updateOverlay();
 
     if (!isSeeking && vid.duration) {
       seekBar.value = Math.floor((vid.currentTime / vid.duration) * 1000);
@@ -240,12 +202,10 @@ canvas#hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     requestAnimationFrame(loop);
   }
 
-  vid.className = 'fx-' + currentFx;
-
   fxSelect.addEventListener('change', () => {
     currentFx = fxSelect.value;
     localStorage.setItem('crimson_theatre_fx', currentFx);
-    vid.className = 'fx-' + currentFx;
+    updateOverlay();
   });
 
   document.getElementById('fileInput').addEventListener('change', (e) => {
@@ -254,7 +214,6 @@ canvas#hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = URL.createObjectURL(file);
     vid.src = objectUrl;
-    vid.load();
     fileInfo.textContent = `Fita: ${file.name}`;
     emptyState.style.display = 'none';
     vid.play().then(() => btnPlay.textContent = '❚❚ PAUSE').catch(() => btnPlay.textContent = '▶ PLAY');
