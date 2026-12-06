@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>CRIMSON ENGINE 2.5D</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{width:100%;height:100dvh;overflow:hidden;background:radial-gradient(circle at top,#7a0916 0%,#260206 55%,#0d0002 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif}
+.app{display:flex;flex-direction:column;height:100dvh;padding:8px;gap:8px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(20,0,4,.75);border:1.5px solid #ff2a4b;border-radius:12px;padding:6px 8px;box-shadow:0 0 12px rgba(255,42,75,.35)}
+.badge-title{font-weight:800;font-size:13px;letter-spacing:.5px;color:#ffd1d8;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:34vw}
+.btn{background:#ff2a4b;color:#fff;border:none;border-radius:8px;padding:7px 10px;font-weight:800;font-size:12px;box-shadow:0 3px 0 #9e0b22;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #9e0b22}
+.btn-dark{background:#2d050c;border:1px solid #ff2a4b;box-shadow:0 3px 0 #5c0614}
+.btn-gold{background:#d98a16;box-shadow:0 3px 0 #7a4905;color:#1a0500}
+.btn-green{background:#199e4b;box-shadow:0 3px 0 #0c5928}
+.stage-wrap{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+canvas{background:#120103;border:2px solid #ff2a4b;border-radius:12px;box-shadow:0 0 18px rgba(255,42,75,.4);max-width:100%;max-height:100%;aspect-ratio:1/1}
+.hud{position:absolute;top:10px;left:12px;right:12px;display:none;justify-content:space-between;pointer-events:none;font-weight:800;font-size:13px;text-shadow:0 2px 4px #000}
+.hud span{background:rgba(15,0,3,.82);border:1px solid #ff2a4b;padding:4px 10px;border-radius:20px}
+.dialog{position:absolute;bottom:14px;left:14px;right:14px;background:rgba(15,0,3,.95);border:2px solid #ff2a4b;border-radius:12px;padding:12px;display:none;flex-direction:column;gap:4px;box-shadow:0 0 16px #000;z-index:15}
+.dialog p{font-size:14px;font-weight:700}
+.dialog small{color:#ff8598;font-size:11px}
+.toolbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:rgba(20,0,4,.75);border:1.5px solid #ff2a4b;border-radius:12px;padding:7px}
+.tool{background:#240308;border:1px solid #751020;color:#ffd6dc;border-radius:8px;padding:7px 4px;font-size:11px;font-weight:700;text-align:center}
+.tool.active{background:#ff2a4b;color:#fff;border-color:#fff;box-shadow:0 0 8px #ff2a4b}
+.controls{display:none;justify-content:space-between;align-items:center;padding:6px 14px;background:rgba(20,0,4,.75);border:1.5px solid #ff2a4b;border-radius:12px;height:132px}
+.dpad{position:relative;width:116px;height:116px}
+.dpad button{position:absolute;width:38px;height:38px;background:#3a0610;border:1.5px solid #ff2a4b;border-radius:8px;color:#fff;font-size:15px;font-weight:900;box-shadow:0 3px 0 #7a0916}
+.dpad button:active{background:#ff2a4b;transform:translateY(2px)}
+.d-up{top:0;left:39px}.d-dn{bottom:0;left:39px}.d-lt{top:39px;left:0}.d-rt{top:39px;right:0}
+.btn-act{width:68px;height:68px;border-radius:50%;background:#ff2a4b;border:2px solid #ff9eb0;color:#fff;font-weight:900;font-size:13px;box-shadow:0 5px 0 #8a081d}
+.btn-act:active{transform:translateY(3px);box-shadow:0 2px 0 #8a081d}
+.term-bar{display:none;gap:6px;background:rgba(15,0,3,.9);border:1.5px solid #ff2a4b;border-radius:10px;padding:6px}
+.term-bar input{flex:1;background:#0d0002;border:1px solid #ff2a4b;border-radius:6px;color:#4dff88;font-family:monospace;font-size:12px;padding:6px 8px;outline:none}
+.modal{position:fixed;inset:0;background:rgba(8,0,1,.88);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.card{width:100%;max-width:420px;max-height:85dvh;overflow-y:auto;background:linear-gradient(180deg,#30030a 0%,#140104 100%);border:2px solid #ff2a4b;border-radius:16px;padding:14px;box-shadow:0 0 25px rgba(255,42,75,.5);display:flex;flex-direction:column;gap:10px}
+.card-head{display:flex;justify-content:space-between;align-items:center}
+.card-head h2{font-size:15px;color:#ffd6dc;letter-spacing:.5px}
+.proj-actions{display:grid;grid-template-columns:1fr auto;gap:8px}
+.proj-item{background:rgba(0,0,0,.45);border:1px solid #ff2a4b;border-radius:10px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.proj-info h3{font-size:14px;color:#fff}
+.proj-info p{font-size:11px;color:#ff94a5;margin-top:2px}
+.proj-btns{display:flex;gap:5px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#ffb8c3}
+.field input{background:#120103;border:1px solid #ff2a4b;border-radius:6px;color:#fff;padding:7px;font-size:13px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <button class="btn btn-gold" onclick="openProjects()">📁 PROJETOS</button>
+    <div class="badge-title" id="projTitle">SEM PROJETO</div>
+    <div style="display:flex;gap:5px">
+      <button class="btn btn-dark" onclick="toggleTerm()">&gt;_</button>
+      <button class="btn" id="btnMode" onclick="toggleMode()">▶ JOGAR</button>
+      <button class="btn btn-dark" onclick="exportHTML()" title="Exportar Jogo HTML">🌐</button>
+    </div>
+  </div>
+  <div class="term-bar" id="termBar">
+    <input id="jsInput" placeholder="Ex: player.hp=99 | say('Oi!')">
+    <button class="btn" onclick="runJS()">RUN</button>
+  </div>
+  <div class="stage-wrap">
+    <div class="hud" id="hud">
+      <span id="hudGems">💎 0/0</span>
+      <span id="hudHp">❤️ 3</span>
+    </div>
+    <canvas id="cv" width="480" height="480"></canvas>
+    <div class="dialog" id="dialogBox" onclick="this.style.display='none'">
+      <p id="dialogTxt"></p>
+      <small>Toque p/ fechar</small>
+    </div>
+  </div>
+  <div class="toolbar" id="toolbar">
+    <div class="tool" data-t="0" onclick="setTool(0)">🧽 Apagar</div>
+    <div class="tool active" data-t="1" onclick="setTool(1)">🟥 Bloco</div>
+    <div class="tool" data-t="2" onclick="setTool(2)">🏛️ Pilar</div>
+    <div class="tool" data-t="3" onclick="setTool(3)">🔥 Lava</div>
+    <div class="tool" data-t="4" onclick="setTool(4)">💎 Gema</div>
+    <div class="tool" data-t="5" onclick="setTool(5)">👾 Inimigo</div>
+    <div class="tool" data-t="6" onclick="setTool(6)">💬 NPC</div>
+    <div class="tool" data-t="7" onclick="setTool(7)">🟢 Início</div>
+    <div class="tool" onclick="openCustom()">🎨 Custom</div>
+    <div class="tool" id="btn25d" onclick="toggle25D()">🧊 2.5D: ON</div>
+    <div class="tool" onclick="clearMap()">🗑️ Zerar Mapa</div>
+    <div class="tool" onclick="saveCurrent()">💾 Salvar .crimson</div>
+  </div>
+  <div class="controls" id="controls">
+    <div class="dpad">
+      <button class="d-up" onpointerdown="move(0,-1)">▲</button>
+      <button class="d-dn" onpointerdown="move(0,1)">▼</button>
+      <button class="d-lt" onpointerdown="move(-1,0)">◀</button>
+      <button class="d-rt" onpointerdown="move(1,0)">▶</button>
+    </div>
+    <button class="btn-act" onpointerdown="actionBtn()">AÇÃO</button>
+  </div>
+</div>
+<div class="modal" id="modalProj">
+  <div class="card">
+    <div class="card-head">
+      <h2>📁 MEUS PROJETOS</h2>
+      <button class="btn btn-dark" onclick="location.href='../'">🕹️ EMU</button>
+    </div>
+    <div class="proj-actions">
+      <button class="btn" onclick="createProject()">+ NOVO PROJETO</button>
+      <button class="btn btn-gold" onclick="document.getElementById('fileImp').click()">📂 IMPORTAR</button>
+      <input type="file" id="fileImp" accept="*/*" hidden onchange="importUniversal(event)">
+    </div>
+    <div id="projList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+</div>
+
+<div class="modal" id="modalCustom" style="display:none">
+  <div class="card">
+    <div class="card-head">
+      <h2>🎨 CUSTOMIZAR JOGO</h2>
+      <button class="btn btn-dark" onclick="closeCustom()">✖</button>
+    </div>
+    <div class="field"><label>Nome do Projeto</label><input id="cName"></div>
+    <div class="row2">
+      <div class="field"><label>Vidas Iniciais</label><input type="number" id="cHp" min="1" max="99"></div>
+      <div class="field"><label>Cor do Jogador</label><input type="color" id="cPlayerCol"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Cor dos Blocos</label><input type="color" id="cWallCol"></div>
+      <div class="field"><label>Cor do Chão</label><input type="color" id="cFloorCol"></div>
+    </div>
+    <div class="field"><label>Fala do NPC</label><input id="cNpcText"></div>
+    <button class="btn btn-green" onclick="applyCustom()">✔ APLICAR</button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY="CRIMSON_ENGINE_PROJECTS_V1",GRID=12,TILE=40;
+let projects=[],cur=null,tool=1,mode="edit",player={x:1,y:1,hp:3},gemsLeft=0,totalGems=0,enemies=[];
+
+function slugify(s){return(s||"projeto").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"projeto"}
+
+function defaultMap(){
+  let m=Array.from({length:GRID},()=>Array(GRID).fill(0));
+  for(let i=0;i<GRID;i++){m[0][i]=1;m[GRID-1][i]=1;m[i][0]=1;m[i][GRID-1]=1}
+  m[1][1]=7;m[2][4]=4;m[8][9]=4;m[5][5]=2;m[1][10]=6;
+  return m;
+}
+
+function loadStorage(){
+  try{projects=JSON.parse(localStorage.getItem(STORAGE_KEY))||[]}catch(e){projects=[]}
+  if(!projects.length){
+    projects=[{id:Date.now(),name:"Mundo Crimson",hp:3,is25d:true,playerCol:"#22e65b",wallCol:"#b81d13",floorCol:"#120103",npcText:"Colete todas as gemas!",map:defaultMap()}];
+    saveStorage();
+  }
+}
+function saveStorage(){localStorage.setItem(STORAGE_KEY,JSON.stringify(projects))}
+
+function renderProjects(){
+  const list=document.getElementById("projList");list.innerHTML="";
+  projects.forEach((p,idx)=>{
+    const div=document.createElement("div");div.className="proj-item";
+    div.innerHTML=`<div class="proj-info"><h3>${p.name}</h3><p>Vidas: ${p.hp} | 2.5D: ${p.is25d?"ON":"OFF"}</p></div>
+    <div class="proj-btns">
+      <button class="btn" onclick="openProject(${idx})">ABRIR</button>
+      <button class="btn btn-dark" onclick="downloadCrimson(${idx})" title="Baixar .crimson">💾</button>
+      <button class="btn btn-dark" onclick="deleteProject(${idx})">🗑️</button>
+    </div>`;
+    list.appendChild(div);
+  });
+}
+
+function openProjects(){saveStorage();renderProjects();document.getElementById("modalProj").style.display="flex"}
+
+function createProject(){
+  const name=prompt("Nome do novo projeto:","Novo Jogo");
+  if(!name)return;
+  projects.unshift({id:Date.now(),name:name.trim(),hp:3,is25d:true,playerCol:"#22e65b",wallCol:"#b81d13",floorCol:"#120103",npcText:"Colete todas as gemas!",map:defaultMap()});
+  saveStorage();openProject(0);
+}
+
+function openProject(idx){
+  cur=projects[idx];
+  document.getElementById("projTitle").textContent=cur.name;
+  document.getElementById("btn25d").textContent=`🧊 2.5D: ${cur.is25d?"ON":"OFF"}`;
+  document.getElementById("modalProj").style.display="none";
+  if(mode==="play")toggleMode();
+  draw();
+}
+
+function deleteProject(idx){
+  if(!confirm("Excluir este projeto?"))return;
+  projects.splice(idx,1);saveStorage();renderProjects();
+}
+
+function saveCurrent(){
+  if(!cur)return;
+  saveStorage();
+  const idx=projects.findIndex(p=>p.id===cur.id);
+  if(idx>-1)downloadCrimson(idx);
+}
+
+function downloadCrimson(idx){
+  const p=projects[idx];if(!p)return;
+  const payload=JSON.stringify({format:"CRIMSON_ENGINE_25D",version:1,project:p});
+  const blob=new Blob([payload],{type:"application/octet-stream"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=`${slugify(p.name)}.crimson`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function importUniversal(ev){
+  const file=ev.target.files[0];ev.target.value="";
+  if(!file)return;
+  const nome=file.name.toLowerCase();
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const txt=reader.result.trim();
+    if(nome.endsWith(".crimson")){
+      try{
+        const raw=JSON.parse(txt);
+        if(raw.format!=="CRIMSON_ENGINE_25D"||!raw.project?.map)throw 0;
+        const proj={...raw.project,id:Date.now()};
+        projects.unshift(proj);saveStorage();renderProjects();
+        alert(`✅ Cartucho .crimson "${proj.name}" carregado!`);
+      }catch{alert("❌ Arquivo .crimson inválido ou corrompido.")}
+      return;
+    }
+    if(nome.endsWith(".csv")||nome.endsWith(".txt")){
+      const linhas=txt.split(/\r?\n/).slice(0,GRID);
+      const novoMapa=Array.from({length:GRID},(_,y)=>{
+        const cols=(linhas[y]||"").split(/[,;\s]+/).map(n=>parseInt(n,10)||0);
+        return Array.from({length:GRID},(_,x)=>Math.min(7,Math.max(0,cols[x]||0)));
+      });
+      projects.unshift({
+        id:Date.now(),
+        name:file.name.replace(/\.[^.]+$/,""),
+        hp:3,is25d:true,playerCol:"#22e65b",wallCol:"#b81d13",floorCol:"#120103",
+        npcText:"Mapa numérico importado!",map:novoMapa
+      });
+      saveStorage();renderProjects();
+      alert("✅ Mapa numérico convertido para a Engine!");
+      return;
+    }
+    alert("❌ Use apenas .crimson ou mapas numéricos (.csv / .txt).");
+  };
+  reader.readAsText(file);
+}
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+
+function setTool(t){
+  tool=t;
+  document.querySelectorAll(".tool[data-t]").forEach(el=>el.classList.toggle("active",+el.dataset.t===t));
+}
+
+function toggle25D(){
+  if(!cur)return;
+  cur.is25d=!cur.is25d;
+  document.getElementById("btn25d").textContent=`🧊 2.5D: ${cur.is25d?"ON":"OFF"}`;
+  saveStorage();draw();
+}
+
+function clearMap(){
+  if(!cur||!confirm("Zerar o mapa atual?"))return;
+  cur.map=Array.from({length:GRID},()=>Array(GRID).fill(0));
+  cur.map[1][1]=7;saveStorage();draw();
+}
+
+function editCell(e){
+  if(mode!=="edit"||!cur)return;
+  const r=cv.getBoundingClientRect();
+  const x=Math.floor(((e.clientX-r.left)/r.width)*GRID);
+  const y=Math.floor(((e.clientY-r.top)/r.height)*GRID);
+  if(x<0||y<0||x>=GRID||y>=GRID)return;
+  if(tool===7){
+    for(let yy=0;yy<GRID;yy++)for(let xx=0;xx<GRID;xx++)if(cur.map[yy][xx]===7)cur.map[yy][xx]=0;
+  }
+  cur.map[y][x]=tool;saveStorage();draw();
+}
+cv.addEventListener("pointerdown",editCell);
+
+function toggleMode(){
+  if(!cur)return;
+  mode=mode==="edit"?"play":"edit";
+  document.getElementById("btnMode").textContent=mode==="edit"?"▶ JOGAR":"✏️ EDIT";
+  document.getElementById("toolbar").style.display=mode==="edit"?"grid":"none";
+  document.getElementById("controls").style.display=mode==="play"?"flex":"none";
+  document.getElementById("hud").style.display=mode==="play"?"flex":"none";
+  document.getElementById("dialogBox").style.display="none";
+  if(mode==="play")startPlay();
+  draw();
+}
+
+function startPlay(){
+  player={x:1,y:1,hp:cur.hp||3};totalGems=0;enemies=[];
+  for(let y=0;y<GRID;y++){
+    for(let x=0;x<GRID;x++){
+      const v=cur.map[y][x];
+      if(v===7){player.x=x;player.y=y}
+      if(v===4)totalGems++;
+      if(v===5)enemies.push({x,y,dir:1});
+    }
+  }
+  gemsLeft=totalGems;updateHud();
+}
+
+function updateHud(){
+  document.getElementById("hudGems").textContent=`💎 ${totalGems-gemsLeft}/${totalGems}`;
+  document.getElementById("hudHp").textContent=`❤️ ${player.hp}`;
+}
+
+function move(dx,dy){
+  if(mode!=="play"||!cur)return;
+  const nx=player.x+dx,ny=player.y+dy;
+  if(nx<0||ny<0||nx>=GRID||ny>=GRID)return;
+  const cell=cur.map[ny][nx];
+  if(cell===1||cell===2)return;
+  if(cell===6){say(cur.npcText||"Olá!");return}
+  player.x=nx;player.y=ny;
+  if(cell===3){player.hp--;if(player.hp<=0){say("💀 Fim de jogo!");startPlay();return}}
+  if(cell===4&&!player["g_"+nx+"_"+ny]){
+    player["g_"+nx+"_"+ny]=true;gemsLeft--;
+    if(gemsLeft===0)say("🏆 Você coletou todas as gemas!");
+  }
+  if(enemies.some(en=>en.x===nx&&en.y===ny)){
+    player.hp--;if(player.hp<=0){say("💀 Derrotado!");startPlay();return}
+  }
+  updateHud();draw();
+}
+
+function actionBtn(){
+  if(mode!=="play"||!cur)return;
+  const dirs=[[0,-1],[0,1],[-1,0],[1,0]];
+  for(const[dx,dy]of dirs){
+    const nx=player.x+dx,ny=player.y+dy;
+    if(cur.map[ny]?.[nx]===6){say(cur.npcText||"Colete todas as gemas!");return}
+  }
+}
+
+function say(txt){
+  document.getElementById("dialogTxt").textContent="💬 "+txt;
+  document.getElementById("dialogBox").style.display="flex";
+}
+
+function draw(){
+  if(!cur)return;
+  ctx.fillStyle=cur.floorCol||"#120103";ctx.fillRect(0,0,480,480);
+  ctx.strokeStyle="rgba(255,42,75,0.22)";ctx.lineWidth=1;
+  for(let i=0;i<=GRID;i++){
+    ctx.beginPath();ctx.moveTo(i*TILE,0);ctx.lineTo(i*TILE,480);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,i*TILE);ctx.lineTo(480,i*TILE);ctx.stroke();
+  }
+  const d=cur.is25d?7:0;
+  for(let y=0;y<GRID;y++){
+    for(let x=0;x<GRID;x++){
+      const v=cur.map[y][x],px=x*TILE,py=y*TILE;
+      if(v===1){
+        if(d){ctx.fillStyle="#520808";ctx.fillRect(px+2,py+2,TILE-4,TILE-4)}
+        ctx.fillStyle=cur.wallCol||"#b81d13";ctx.fillRect(px+2,py+2-d,TILE-4,TILE-4);
+      }else if(v===2){
+        if(d){ctx.fillStyle="#3a2c30";ctx.fillRect(px+6,py+6,TILE-12,TILE-12)}
+        ctx.fillStyle="#9e8c92";ctx.fillRect(px+6,py+6-d*1.4,TILE-12,TILE-12);
+      }else if(v===3){
+        ctx.fillStyle="#ff5500";ctx.fillRect(px+3,py+3,TILE-6,TILE-6);
+      }else if(v===4&&!(mode==="play"&&player["g_"+x+"_"+y])){
+        ctx.fillStyle="#00e5ff";ctx.beginPath();ctx.arc(px+20,py+20-d/2,9,0,Math.PI*2);ctx.fill();
+      }else if(v===5){
+        ctx.fillStyle="#ff2a85";ctx.fillRect(px+8,py+8-d/2,TILE-16,TILE-16);
+      }else if(v===6){
+        ctx.fillStyle="#f5b82e";ctx.fillRect(px+6,py+6-d/2,TILE-12,TILE-12);
+        ctx.fillStyle="#000";ctx.font="bold 16px sans-serif";ctx.fillText("!",px+17,py+26-d/2);
+      }else if(v===7&&mode==="edit"){
+        ctx.fillStyle=cur.playerCol||"#22e65b";ctx.beginPath();ctx.arc(px+20,py+20,12,0,Math.PI*2);ctx.fill();
+      }
+    }
+  }
+  if(mode==="play"){
+    ctx.fillStyle=cur.playerCol||"#22e65b";
+    ctx.beginPath();ctx.arc(player.x*TILE+20,player.y*TILE+20-d/2,13,0,Math.PI*2);ctx.fill();
+  }
+}
+
+function openCustom(){
+  if(!cur)return;
+  document.getElementById("cName").value=cur.name;
+  document.getElementById("cHp").value=cur.hp||3;
+  document.getElementById("cPlayerCol").value=cur.playerCol||"#22e65b";
+  document.getElementById("cWallCol").value=cur.wallCol||"#b81d13";
+  document.getElementById("cFloorCol").value=cur.floorCol||"#120103";
+  document.getElementById("cNpcText").value=cur.npcText||"";
+  document.getElementById("modalCustom").style.display="flex";
+}
+function closeCustom(){document.getElementById("modalCustom").style.display="none"}
+function applyCustom(){
+  cur.name=document.getElementById("cName").value.trim()||cur.name;
+  cur.hp=Math.max(1,+document.getElementById("cHp").value||3);
+  cur.playerCol=document.getElementById("cPlayerCol").value;
+  cur.wallCol=document.getElementById("cWallCol").value;
+  cur.floorCol=document.getElementById("cFloorCol").value;
+  cur.npcText=document.getElementById("cNpcText").value;
+  document.getElementById("projTitle").textContent=cur.name;
+  saveStorage();closeCustom();draw();
+}
+
+function toggleTerm(){
+  const b=document.getElementById("termBar");
+  b.style.display=b.style.display==="flex"?"none":"flex";
+}
+function runJS(){
+  const code=document.getElementById("jsInput").value;
+  try{eval(code);updateHud();draw()}catch(e){alert("Erro JS: "+e.message)}
+}
+function settile(x,y,v){if(cur&&cur.map[y]?.[x]!==undefined){cur.map[y][x]=v;saveStorage();draw()}}
+
+function exportHTML(){
+  if(!cur)return;
+  const html=document.documentElement.outerHTML.replace("</head>",`<script>window.CE_BOOT=${JSON.stringify(cur)};<\/script></head>`);
+  const blob=new Blob([html],{type:"text/html"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`${slugify(cur.name)}.html`;a.click();
+}
+
+loadStorage();
+if(window.CE_BOOT){cur=window.CE_BOOT;document.getElementById("modalProj").style.display="none";document.getElementById("projTitle").textContent=cur.name;toggleMode()}
+else{openProjects()}
+</script>
+</body>
+</html>
