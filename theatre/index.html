@@ -18,6 +18,7 @@ html,body{width:100%;height:100vh;height:100dvh;overflow:hidden;background:radia
 .subtitle{font-size:10px;letter-spacing:2.4px;color:#d99aa3;margin-top:3px;font-weight:700}
 .screen-wrap{position:relative;flex:1;min-height:130px;background:#050001;border:1.5px solid #8f0b1e;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 24px #000}
 canvas{width:100%;height:100%;display:block;object-fit:contain}
+.vid-ghost{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
 .placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center;gap:8px;background:radial-gradient(circle,rgba(94,7,18,.25),rgba(5,0,1,.95))}
 .placeholder span{font-size:28px;filter:drop-shadow(0 0 8px #ff2a4b)}
 .placeholder p{font-size:11px;color:#b8848c;letter-spacing:.5px}
@@ -107,8 +108,7 @@ canvas{width:100%;height:100%;display:block;object-fit:contain}
     </div>
   </div>
 </div>
-<video id="vid" playsinline webkit-playsinline hidden></video>
-<script>
+<video id="vid" class="vid-ghost" playsinline webkit-playsinline preload="auto"><script>
 (()=>{
   const vid = document.getElementById('vid');
   const cv = document.getElementById('cv');
@@ -132,9 +132,8 @@ canvas{width:100%;height:100%;display:block;object-fit:contain}
   let isFill = false;
 
   const offCv = document.createElement('canvas');
-  const offCtx = offCv.getContext('2d', { alpha: false });
+  const offCtx = offCv.getContext('2d', { alpha: false, willReadFrequently: true });
 
-  // Ruído analógico pré-renderizado (suportado em 100% dos navegadores)
   const noiseCv = document.createElement('canvas');
   noiseCv.width = 128; noiseCv.height = 128;
   const nCtx = noiseCv.getContext('2d');
@@ -153,17 +152,17 @@ canvas{width:100%;height:100%;display:block;object-fit:contain}
   }
 
   function resizeCanvas() {
-    if (!vid.videoWidth) return;
-    // Escala adaptativa: HD no modo limpo, otimizado nos filtros analógicos para 60fps universais
-    const maxW = currentFx === 'clean' ? 960 : 560;
+    if (!vid.videoWidth || !vid.videoHeight) return;
+    const maxW = currentFx === 'clean' ? 1280 : 560;
     const scale = Math.min(1, maxW / vid.videoWidth);
     cv.width = Math.max(2, Math.floor(vid.videoWidth * scale));
     cv.height = Math.max(2, Math.floor(vid.videoHeight * scale));
     offCv.width = cv.width;
     offCv.height = cv.height;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
   }
 
-  // Aberração cromática universal via composição 'screen' (Chrome, Firefox, Safari, Edge)
   function applyChromatic(w, h, shift) {
     offCtx.drawImage(vid, 0, 0, w, h);
     ctx.globalCompositeOperation = 'source-over';
@@ -211,27 +210,23 @@ canvas{width:100%;height:100%;display:block;object-fit:contain}
     ctx.fillRect(0, 0, w, h);
   }
 
-  // Manipulação direta de pixels: funciona em 100% dos navegadores (Safari, Firefox, Chrome, Android, iOS)
   function drawPixelFx(w, h, mode) {
-    ctx.drawImage(vid, 0, 0, w, h);
-    const img = ctx.getImageData(0, 0, w, h);
+    // Desenha no buffer offscreen (software 2D) antes de ler pixels — evita falha de GPU no Firefox Android
+    offCtx.drawImage(vid, 0, 0, w, h);
+    const img = offCtx.getImageData(0, 0, w, h);
     const d = img.data;
     for (let i = 0; i < d.length; i += 4) {
-      // Luminância perceptual (Rec. 601)
       let lum = d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114;
       if (mode === 'noir') {
-        // Alto contraste cinematográfico P&B
         lum = (lum - 128) * 1.45 + 128;
         lum = lum < 0 ? 0 : (lum > 255 ? 255 : lum);
         d[i] = lum; d[i+1] = lum; d[i+2] = lum;
       } else if (mode === 'nv') {
-        // Visão noturna fósforo verde intenso
         lum = lum * 1.35;
         d[i] = lum * 0.15;
         d[i+1] = lum > 255 ? 255 : lum;
         d[i+2] = lum * 0.18;
       } else if (mode === 'cctv') {
-        // Câmera de segurança monocromática esverdeada
         d[i] = lum * 0.55;
         d[i+1] = lum * 1.05 > 255 ? 255 : lum * 1.05;
         d[i+2] = lum * 0.62;
@@ -254,7 +249,8 @@ canvas{width:100%;height:100%;display:block;object-fit:contain}
     frame++;
     if (forceGlitch > 0) forceGlitch--;
 
-    if (vid.readyState >= 2 && cv.width > 0) {
+    if (vid.readyState >= 2 && vid.videoWidth > 0) {
+      if (cv.width === 0) resizeCanvas();
       const w = cv.width, h = cv.height;
       if (currentFx === 'vhs') drawVhs(w, h);
       else if (currentFx === 'crt') drawCrt(w, h);
@@ -284,12 +280,13 @@ canvas{width:100%;height:100%;display:block;object-fit:contain}
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = URL.createObjectURL(file);
     vid.src = objectUrl;
+    vid.load();
     fileInfo.textContent = `Fita: ${file.name}`;
     emptyState.style.display = 'none';
     vid.play().then(() => btnPlay.textContent = '❚❚ PAUSE').catch(() => btnPlay.textContent = '▶ PLAY');
   });
 
-  vid.addEventListener('loadedmetadata', () => {
+  vid.addEventListener('loadeddata', () => {
     resizeCanvas();
     durTimeEl.textContent = fmtTime(vid.duration);
   });
@@ -381,3 +378,4 @@ canvas{width:100%;height:100%;display:block;object-fit:contain}
 </script>
 </body>
 </html>
+</video>
