@@ -1,11 +1,33 @@
-Copyright (c) 2026 DEATHMALTIGI / CRIMSON EMU. Todos os direitos reservados.
+CRIMSON PROJECT HUB — SOURCE-AVAILABLE LICENSE (PERSONAL USE ONLY)
+Copyright (c) 2026 DEATHMALTIGI. Todos os direitos reservados.
 
-TERMOS DE USO E VISUALIZAÇÃO DE CÓDIGO (SOURCE-AVAILABLE):
+1. PERMISSÕES (EXCLUSIVAMENTE USO PESSOAL E ESTUDO)
+É concedida permissão a qualquer pessoa que acesse este repositório para:
+- Visualizar, ler e estudar o código-fonte publicamente aqui;
+- Baixar e copiar os arquivos para uso estritamente pessoal, offline e local em
+  seus próprios dispositivos.
 
-1. Visualização e Modificação Local: É permitido visualizar o código-fonte deste repositório, baixá-lo e modificá-lo exclusivamente para uso pessoal, estudo ou testes locais no próprio dispositivo.
+2. PROIBIÇÕES ABSOLUTAS (SEM EXCEÇÕES)
+Nenhuma autorização é ou será concedida para redistribuir este projeto. É
+terminantemente proibido, sob qualquer circunstância:
+- Redistribuir, revender, sublicenciar ou compartilhar cópias originais ou
+  modificadas deste código-fonte;
+- Hospedar este site, espelhos (mirrors) ou versões derivadas em servidores públicos,
+  GitHub Pages, Vercel, Netlify, itch.io ou qualquer outra plataforma online;
+- Clonar, fazer fork público ou republicar este código em outros repositórios públicos.
 
-2. Proibição de Redistribuição e Hospedagem: É estritamente proibido publicar, hospedar, espelhar ou distribuir este código-fonte ou a interface visual (no todo ou em parte) em qualquer outro site, servidor, aplicativo ou repositório público (incluindo forks ou páginas no GitHub Pages), sem autorização expressa e por escrito do autor.
+3. REMOÇÃO IMEDIATA EM CASO DE VIOLAÇÃO
+Qualquer hospedagem online, espelho ou repositório público contendo este código-fonte
+ou qualquer um de seus módulos (CRIMSON EMU, CRIMSON SOUND, CRIMSON ENGINE 2.5D,
+CRIMSON THEATRE e futuros módulos) constitui violação direta dos direitos autorais
+do autor e será alvo de pedido imediato de remoção junto à plataforma hospedeira.
 
-3. Isenção de Responsabilidade: Este software atua exclusivamente como uma interface de leitura local no navegador do usuário, não hospedando, transmitindo ou distribuindo qualquer arquivo de jogo (ROM), BIOS ou conteúdo de terceiros. O autor não possui qualquer vínculo ou responsabilidade sobre os arquivos selecionados e executados localmente pelos usuários, sendo de inteira responsabilidade do usuário garantir que possui os direitos legais sobre os arquivos utilizados.
+4. ISENÇÃO DE RESPONSABILIDADE E MÍDIAS DE TERCEIROS
+Este ecossistema funciona 100% localmente no navegador do usuário e não hospeda,
+distribui ou fornece ROMs, jogos, músicas, vídeos ou arquivos protegidos por direitos
+autorais de terceiros. O usuário é o único responsável pela origem e legalidade dos
+arquivos locais carregados nas ferramentas.
 
-4. Componentes de Terceiros: Este projeto carrega externamente a biblioteca EmulatorJS, que permanece sujeita aos termos de sua própria licença (GNU GPLv3).
+O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA" ("AS IS"), SEM GARANTIA DE
+QUALQUER TIPO, EXPRESSA OU IMPLÍCITA. EM NENHUMA HIPÓTESE O AUTOR SERÁ RESPONSÁVEL
+POR QUAISQUER DANOS OU REIVINDICAÇÕES DECORRENTES DO USO DO SOFTWARE.
