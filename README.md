@@ -9,9 +9,11 @@ Ecossistema de aplicações web leves, responsivas e *mobile-first* desenvolvida
 - 🎧 **[CRIMSON SOUND — Player & Sintetizador Web Audio](./sounds/)** : https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/sounds/
 - 
 - 🧱 **[CRIMSON ENGINE 2.5D — Criador de Jogos](./engine/)** : https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/engine/
+- 
 
 - 🎥 **[CRIMSON THEATRE - Midia player de videos](./theatre/)** : https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/theatre/
 
+ 🎹 **[CRIMSON BEATMAKER - Criador procedural de músicas sem IA](./Beatmaker/)** : https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/Beatmaker/
 ---
 
 ## 📂 Estrutura do Repositório
