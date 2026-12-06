@@ -6,9 +6,9 @@ Ecossistema de aplicações web leves, responsivas e *mobile-first* desenvolvida
 
 - 🕹️ **[CRIMSON EMU — Emulador Web Multi-Consoles](./index.html)**
 - 
-- 🎧 **[CRIMSON SOUND — Player & Sintetizador Web Audio](./sounds/)**:https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/sounds/
+- 🎧 **[CRIMSON SOUND — Player & Sintetizador Web Audio](./sounds/)** : https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/sounds/
 - 
-- 🧱 **[CRIMSON ENGINE 2.5D — Criador de Jogos](./engine/)**
+- 🧱 **[CRIMSON ENGINE 2.5D — Criador de Jogos](./engine/)** : https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/engine/
 
 ---
 
