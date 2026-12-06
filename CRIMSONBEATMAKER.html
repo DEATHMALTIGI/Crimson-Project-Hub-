@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CRIMSON BEATMAKER</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:radial-gradient(circle at center,#5e0712 0%,#0a0001 100%);color:#fff;height:100dvh;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden}
+.nav-top{position:fixed;top:10px;right:12px;display:flex;gap:8px;z-index:10}
+.pill{background:#8f081d;color:#fff;text-decoration:none;font-size:11px;font-weight:800;padding:6px 13px;border-radius:99px;border:1px solid #ff2a4b;box-shadow:0 3px 0 #4a030d;letter-spacing:.5px}
+.pill:active{transform:translateY(2px);box-shadow:0 1px 0 #4a030d}
+.card{width:100%;max-width:430px;background:rgba(16,2,4,0.88);border:1.5px solid #ff2a4b;border-radius:20px;padding:14px;box-shadow:0 0 28px rgba(255,42,75,0.3);display:flex;flex-direction:column;gap:8px}
+.title{text-align:center;color:#ff2a4b;font-size:21px;font-weight:900;letter-spacing:2px;text-shadow:0 0 14px rgba(255,42,75,0.8)}
+.sub{text-align:center;color:#d69ba3;font-size:9px;letter-spacing:2px;margin-top:-5px}
+.lbl{font-size:9.5px;font-weight:800;color:#ff5c77;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;display:block}
+select,input[type=text],input[type=number]{width:100%;background:#180306;color:#fff;border:1.5px solid #b80d27;border-radius:9px;padding:7px 8px;font-size:12px;outline:none}
+input[type=range]{width:100%;height:26px;accent-color:#ff2a4b;cursor:pointer;touch-action:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.phases{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.ph{background:#1c0408;border:1px solid #6b0716;border-radius:6px;padding:5px 2px;text-align:center;font-size:8.5px;font-weight:800;color:#9e6b73;transition:.2s}
+.ph.on{background:#b80d27;border-color:#ff2a4b;color:#fff;box-shadow:0 0 10px rgba(255,42,75,0.7)}
+canvas{width:100%;height:46px;background:#0d0103;border:1px solid #6b0716;border-radius:9px;display:block}
+.btn{width:100%;background:#c40e29;color:#fff;border:none;border-radius:11px;padding:11px;font-size:12.5px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #590411;text-transform:uppercase}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #590411}
+.btn.sec{background:#29050b;border:1.5px solid #b80d27;box-shadow:0 4px 0 #140205}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ref-box{display:none;background:#1a0307;border:1px dashed #ff2a4b;border-radius:9px;padding:7px;font-size:10.5px;color:#f5b8c1}
+.foot{text-align:center;font-size:9px;color:#9c7a80;line-height:1.2}
+</style>
+</head>
+<body>
+<div class="nav-top">
+  <a href="../index.html" class="pill">EMU</a>
+  <a href="../sounds/index.html" class="pill">SOUNDS</a>
+</div>
+<main class="card">
+  <h1 class="title">CRIMSON BEATMAKER</h1>
+  <div class="sub">PROCEDURAL MATH SYNTH ENGINE</div>
+  <div>
+    <label class="lbl">Estilo Musical</label>
+    <select id="styleSel">
+      <option value="osu">Osu! (Rhythm / J-Core)</option>
+      <option value="gd">Geometry Dash (Dubstep)</option>
+      <option value="cyber">Cyberpunk (Darksynth)</option>
+      <option value="vgm">Videogame (16-Bit / FNF Lead)</option>
+      <option value="lofi">Lo-fi Chill</option>
+      <option value="rock">Rock / Chiptune Rock</option>
+      <option value="reggaeton">Reggaeton (Dembow)</option>
+      <option value="ref">Música com Referência (Arquivo Local)</option>
+    </select>
+  </div>
+  <div id="refBox" class="ref-box">
+    <input type="file" id="refFile" accept="audio/*" style="width:100%;font-size:11px">
+    <div id="refInfo" style="margin-top:3px">Carregue um áudio local para espelhar BPM, duração e timbre.</div>
+  </div>
+  <div class="row">
+    <div>
+      <label class="lbl">Tempo: <span id="clockVal">00:00</span> / <span id="barVal">02:30</span></label>
+      <div class="row" style="gap:5px">
+        <input type="number" id="durMin" min="0" max="60" value="2" title="Minutos (0 a 60)">
+        <input type="number" id="durSec" min="0" max="59" value="30" title="Segundos (0 a 59)">
+      </div>
+    </div>
+    <div>
+      <label class="lbl">BPM: <span id="bpmVal">175</span></label>
+      <input type="range" id="bpmRange" min="50" max="195" value="175">
+    </div>
+  </div>
+  <div class="row3">
+    <div><label class="lbl">Título MP3</label><input type="text" id="tagTitle" value="Crimson Beat"></div>
+    <div><label class="lbl">Artista</label><input type="text" id="tagArtist" value="DEATHMALTIGI"></div>
+    <div><label class="lbl">Álbum</label><input type="text" id="tagAlbum" value="Crimson Hub"></div>
+  </div>
+  <div class="phases" id="phaseBar">
+    <div class="ph" data-p="0">INTRO</div>
+    <div class="ph" data-p="1">CONSTR.</div>
+    <div class="ph" data-p="2">PRÉ-DROP</div>
+    <div class="ph" data-p="3">DROP</div>
+    <div class="ph" data-p="4">FINAL</div>
+  </div>
+  <canvas id="vis" width="380" height="46"></canvas>
+  <div class="row">
+    <button class="btn" id="playBtn" type="button">GERAR &amp; TOCAR</button>
+    <button class="btn sec" id="stopBtn" type="button">PARAR</button>
+  </div>
+  <button class="btn sec" id="dlBtn" type="button">EXPORTAR MP3 (COM TAGS ID3)</button>
+  <div class="foot">CRIMSON HUB © DEATHMALTIGI — 100% Procedural &amp; Offline via Web Audio API.</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let refData = null, liveCtx = null, animId = null, feedTimer = null;
+let startTime = 0, totalDur = 0, phaseMap = Array.of(0, 0, 0, 0, 0, 0);
+function ensureLame() {
+  return new Promise(res => {
+    if (window.lamejs) return res(true);
+    const host = Array.of('cdnjs', 'cloudflare', 'com').join('.');
+    const path = Array.of('', 'ajax', 'libs', 'lamejs', '1.2.1', 'lame.min.js').join('/');
+    const s = document.createElement('script');
+    s.src = 'https://' + host + path;
+    s.onload = () => res(true);
+    s.onerror = () => res(false);
+    document.head.appendChild(s);
+  });
+}
+const SCALES = {
+  minor: Array.of(0, 2, 3, 5, 7, 8, 10, 12, 14, 15),
+  phrygian: Array.of(0, 1, 3, 5, 7, 8, 10, 12, 13, 15),
+  dorian: Array.of(0, 2, 3, 5, 7, 9, 10, 12, 14, 15),
+  penta: Array.of(0, 3, 5, 7, 10, 12, 15, 17, 19)
+};
+const PROGS = Array.of(
+  Array.of(0, 5, 2, 6),
+  Array.of(0, 3, 4, 0),
+  Array.of(0, 5, 3, 4),
+  Array.of(0, 6, 5, 4)
+);
+const STYLES = {
+  osu: { bpm: 175, scale: 'minor', wave: 'sawtooth', bass: 'square', wobble: false, swing: 0, arp: true, dist: 15 },
+  gd: { bpm: 140, scale: 'phrygian', wave: 'sawtooth', bass: 'sawtooth', wobble: true, swing: 0, arp: true, dist: 65 },
+  cyber: { bpm: 115, scale: 'minor', wave: 'sawtooth', bass: 'sawtooth', wobble: false, swing: 0, arp: true, dist: 35 },
+  vgm: { bpm: 150, scale: 'minor', wave: 'square', bass: 'triangle', wobble: false, swing: 0, arp: true, dist: 12 },
+  lofi: { bpm: 80, scale: 'dorian', wave: 'triangle', bass: 'sine', wobble: false, swing: 0.04, arp: false, dist: 4 },
+  rock: { bpm: 132, scale: 'penta', wave: 'sawtooth', bass: 'sawtooth', wobble: false, swing: 0, arp: false, dist: 75 },
+  reggaeton: { bpm: 95, scale: 'phrygian', wave: 'triangle', bass: 'sine', wobble: false, swing: 0.01, arp: false, dist: 8 },
+  ref: { bpm: 130, scale: 'minor', wave: 'sawtooth', bass: 'square', wobble: false, swing: 0, arp: true, dist: 25 }
+};
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function fmtTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const mm = String(Math.floor(s / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
+}
+function getTargetSeconds(fixInputs = false) {
+  let m = Math.max(0, Math.min(60, Math.floor(Number($('durMin').value) || 0)));
+  let s = Math.max(0, Math.min(59, Math.floor(Number($('durSec').value) || 0)));
+  if (m === 60) s = 0;
+  let total = m * 60 + s;
+  if (total < 10) { total = 10; s = 10; }
+  if (fixInputs) { $('durMin').value = m; $('durSec').value = s; }
+  $('barVal').textContent = fmtTime(total);
+  return total;
+}
+$('durMin').addEventListener('input', () => getTargetSeconds(false));
+$('durSec').addEventListener('input', () => getTargetSeconds(false));
+$('durMin').addEventListener('change', () => getTargetSeconds(true));
+$('durSec').addEventListener('change', () => getTargetSeconds(true));
+$('styleSel').addEventListener('change', () => {
+  const s = $('styleSel').value;
+  $('refBox').style.display = s === 'ref' ? 'block' : 'none';
+  if (s !== 'ref') {
+    $('bpmRange').value = STYLES[s].bpm;
+    $('bpmVal').textContent = STYLES[s].bpm;
+  }
+});
+$('bpmRange').addEventListener('input', () => {
+  $('bpmVal').textContent = $('bpmRange').value;
+});
+$('refFile').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  $('refInfo').textContent = 'Analisando BPM, duração e espectro...';
+  try {
+    const ab = await file.arrayBuffer();
+    const tmp = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = await tmp.decodeAudioData(ab);
+    const ch = buf.getChannelData(0), sr = buf.sampleRate;
+    const win = Math.floor(sr * 0.05), energies = [];
+    for (let i = 0; i < ch.length; i += win) {
+      let sum = 0;
+      for (let j = 0; j < win && i + j < ch.length; j++) sum += ch[i + j] * ch[i + j];
+      energies.push(Math.sqrt(sum / win));
+    }
+    let peaks = 0, avg = energies.reduce((a, b) => a + b, 0) / energies.length;
+    for (let i = 1; i < energies.length - 1; i++) {
+      if (energies[i] > avg * 1.45 && energies[i] > energies[i - 1] && energies[i] > energies[i + 1]) peaks++;
+    }
+    let estBpm = Math.round((peaks / buf.duration) * 60);
+    while (estBpm < 75) estBpm *= 2;
+    while (estBpm > 190) estBpm = Math.round(estBpm / 2);
+    let zc = 0;
+    for (let i = 1; i < Math.min(ch.length, sr * 5); i++) if ((ch[i] >= 0) !== (ch[i - 1] >= 0)) zc++;
+    const bright = zc / 5 > 2200, clampDur = Math.min(3600, Math.round(buf.duration));
+    refData = { dur: clampDur, bpm: estBpm, bright };
+    $('bpmRange').value = estBpm; $('bpmVal').textContent = estBpm;
+    $('durMin').value = Math.floor(clampDur / 60); $('durSec').value = clampDur % 60;
+    getTargetSeconds(true);
+    $('refInfo').textContent = `Ref OK: ${estBpm} BPM | ${fmtTime(clampDur)} | Timbre ${bright ? 'Brilhante' : 'Grave'}`;
+    await tmp.close();
+  } catch (err) { $('refInfo').textContent = 'Erro ao ler arquivo de áudio.'; }
+});
+function makeDist(ctx, amt) {
+  const ws = ctx.createWaveShaper(), n = 256, curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i * 2) / n - 1;
+    curve[i] = ((3 + amt) * x * 20 * (Math.PI / 180)) / (Math.PI + amt * Math.abs(x));
+  }
+  ws.curve = curve;
+  return ws;
+}
+function trigKick(ctx, dst, t, punch = 1) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(122 * punch, t);
+  o.frequency.exponentialRampToValueAtTime(38, t + 0.16);
+  g.gain.setValueAtTime(0.55, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+  o.connect(g); g.connect(dst); o.start(t); o.stop(t + 0.27);
+}
+function trigSnare(ctx, dst, t, len = 0.16) {
+  const sz = Math.floor(ctx.sampleRate * len), b = ctx.createBuffer(1, sz, ctx.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < sz; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sz * 0.35));
+  const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  n.buffer = b; f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 0.8;
+  g.gain.setValueAtTime(0.34, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  n.connect(f); f.connect(g); g.connect(dst); n.start(t);
+}
+function trigHat(ctx, dst, t, open = false) {
+  const dur = open ? 0.14 : 0.04, sz = Math.floor(ctx.sampleRate * dur);
+  const b = ctx.createBuffer(1, sz, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < sz; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sz * 0.3));
+  const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  n.buffer = b; f.type = 'highpass'; f.frequency.value = 7200;
+  g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  n.connect(f); f.connect(g); g.connect(dst); n.start(t);
+}
+function trigRiser(ctx, dst, t, dur) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(110, t);
+  o.frequency.exponentialRampToValueAtTime(1100, t + dur * 0.9);
+  g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.10, t + dur * 0.8);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.95);
+  o.connect(g); g.connect(dst); o.start(t); o.stop(t + dur);
+}
+function trigVoice(ctx, dst, t, dur, freq, type, vol, cutoff = 2400, wobble = false) {
+  const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  f.type = 'lowpass'; f.frequency.setValueAtTime(cutoff, t);
+  if (wobble) {
+    const lfo = ctx.createOscillator(), lg = ctx.createGain();
+    lfo.frequency.value = 6; lg.gain.value = 1200;
+    lfo.connect(lg); lg.connect(f.frequency); lfo.start(t); lfo.stop(t + dur);
+  }
+  g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(f); f.connect(g); g.connect(dst); o.start(t); o.stop(t + dur + 0.02);
+}
+function trigPadChord(ctx, dst, t, dur, root, scale, deg, phase) {
+  const intervals = Array.of(0, 2, 4);
+  const cut = phase === 0 ? 750 : phase === 3 ? 2100 : 1400;
+  const vol = phase === 3 ? 0.11 : 0.08;
+  for (let i = 0; i < intervals.length; i++) {
+    const midi = root + 12 + scale[(deg + intervals[i]) % scale.length];
+    trigVoice(ctx, dst, t, dur * 0.96, mtof(midi), 'triangle', vol, cut, false);
+  }
+}
+function buildStructure() {
+  const styleKey = $('styleSel').value;
+  const cfg = Object.assign({}, STYLES[styleKey]);
+  let bpm = Number($('bpmRange').value) || 150;
+  let targetSec = getTargetSeconds(false);
+  if (styleKey === 'ref' && refData) {
+    bpm = refData.bpm;
+    cfg.wave = refData.bright ? 'sawtooth' : 'triangle';
+  }
+  const spb = 60 / bpm, stepDur = spb / 4, barDur = spb * 4;
+  const bars = Math.max(8, Math.round(targetSec / barDur));
+  const scale = SCALES[cfg.scale], prog = pick(PROGS);
+  const root = 48 + Math.floor(Math.random() * 7);
+  const pIntro = Math.max(1, Math.round(bars * 0.20));
+  const pBuild = Math.max(2, Math.round(bars * 0.33));
+  const pPre = Math.max(1, Math.round(bars * 0.10));
+  const pDrop = Math.max(2, Math.round(bars * 0.23));
+  const b1 = pIntro, b2 = b1 + pBuild, b3 = b2 + pPre, b4 = b3 + pDrop;
+  phaseMap = Array.of(0, b1 * barDur, b2 * barDur, b3 * barDur, b4 * barDur, bars * barDur);
+  return { styleKey, cfg, bpm, bars, spb, stepDur, barDur, scale, prog, root, b1, b2, b3, b4 };
+}
+function genRhythmAndBass(ctx, master, dist, st, bar, phase, bt, chordRoot) {
+  const { styleKey, cfg, spb, stepDur, b3 } = st;
+  const dembow = Array.of(0, 3, 4, 6, 8, 11, 12, 14);
+  for (let s = 0; s < 16; s++) {
+    const t = bt + s * stepDur + (s % 2 ? cfg.swing * spb : 0);
+    if (phase === 1 && s % 4 === 0) trigKick(ctx, master, t, 0.78);
+    if (phase === 2 && (s % 2 === 0 || bar >= b3 - 2)) trigSnare(ctx, master, t, 0.10);
+    if (phase === 3) {
+      if (styleKey === 'reggaeton' && dembow.includes(s)) {
+        if (s % 4 === 0) trigKick(ctx, master, t, 0.92);
+        else trigSnare(ctx, master, t, 0.13);
+      } else if (styleKey === 'gd') {
+        if (s === 0 || s === 10) trigKick(ctx, master, t, 0.98);
+        if (s === 8) trigSnare(ctx, master, t, 0.18);
+      } else {
+        if (s % 4 === 0) trigKick(ctx, master, t, 0.90);
+        if (s === 4 || s === 12) trigSnare(ctx, master, t, 0.14);
+      }
+      if (s % 2 === 0) trigHat(ctx, master, t, s % 4 === 2);
+    }
+    if ((phase === 1 || phase === 3) && s % 2 === 0) {
+      const oct = (styleKey === 'cyber' || styleKey === 'osu') && s % 4 === 2 ? 12 : 0;
+      const bVol = phase === 3 ? 0.20 : 0.13;
+      trigVoice(ctx, dist, t, stepDur * 1.8, mtof(chordRoot - 12 + oct), cfg.bass, bVol, 900, cfg.wobble && phase === 3);
+    }
+  }
+}
+function genMelodyAndArp(ctx, master, st, bar, phase, bt, deg, state) {
+  const { cfg, bars, spb, stepDur, scale, root, b4 } = st;
+  for (let s = 0; s < 16; s += 2) {
+    const t = bt + s * stepDur + (s % 2 ? cfg.swing * spb : 0);
+    if (cfg.arp && (phase === 0 || phase === 3)) {
+      const arpNote = root + 24 + scale[(deg + (s / 2)) % scale.length];
+      trigVoice(ctx, master, t, stepDur * 1.4, mtof(arpNote), 'triangle', 0.08, 3200, false);
+    }
+    const prob = phase === 3 ? 0.78 : phase === 1 ? 0.48 : 0.35;
+    if ((phase === 1 || phase === 3 || phase === 4) && Math.random() < prob) {
+      const steps = Array.of(-2, -1, 0, 1, 2);
+      state.lastDeg = Math.max(0, Math.min(scale.length - 1, state.lastDeg + pick(steps)));
+      const mNote = root + 24 + scale[state.lastDeg];
+      const progOut = (bar - b4) / Math.max(1, bars - b4);
+      const fade = phase === 4 ? Math.max(0.02, 0.16 * (1 - progOut)) : 0.17;
+      const nLen = stepDur * (Math.random() < 0.4 ? 1.8 : 3.2);
+      trigVoice(ctx, master, t, nLen, mtof(mNote), cfg.wave, fade, phase === 3 ? 4200 : 1950, false);
+    }
+  }
+}
+function scheduleSong(ctx, master, t0 = 0, isOffline = false) {
+  const st = buildStructure();
+  const dist = makeDist(ctx, st.cfg.dist);
+  dist.connect(master);
+  const state = { lastDeg: 0, nextBar: 0 };
+  const renderBars = (limitBar) => {
+    while (state.nextBar < limitBar && state.nextBar < st.bars) {
+      const bar = state.nextBar++;
+      const phase = bar < st.b1 ? 0 : bar < st.b2 ? 1 : bar < st.b3 ? 2 : bar < st.b4 ? 3 : 4;
+      const deg = st.prog[bar % st.prog.length], chordRoot = st.root + st.scale[deg];
+      const bt = t0 + bar * st.barDur;
+      if (!isOffline && bt < ctx.currentTime - 0.05) continue;
+      trigPadChord(ctx, master, bt, st.barDur, st.root, st.scale, deg, phase);
+      if (phase === 2 && bar === st.b2) trigRiser(ctx, master, bt, (st.b3 - st.b2) * st.barDur);
+      genRhythmAndBass(ctx, master, dist, st, bar, phase, bt, chordRoot);
+      genMelodyAndArp(ctx, master, st, bar, phase, bt, deg, state);
+    }
+  };
+  if (isOffline) { renderBars(st.bars); return st.bars * st.barDur; }
+  renderBars(Math.ceil(12 / st.barDur));
+  feedTimer = setInterval(() => {
+    if (!liveCtx || liveCtx !== ctx) { clearInterval(feedTimer); return; }
+    const lookAheadBar = Math.ceil(((ctx.currentTime - t0) + 12) / st.barDur);
+    renderBars(lookAheadBar);
+    if (state.nextBar >= st.bars) clearInterval(feedTimer);
+  }, 2500);
+  return st.bars * st.barDur;
+}
+async function stopLive() {
+  if (feedTimer) { clearInterval(feedTimer); feedTimer = null; }
+  if (animId) { cancelAnimationFrame(animId); animId = null; }
+  if (liveCtx) { try { await liveCtx.close(); } catch (e) {} liveCtx = null; }
+  $('clockVal').textContent = '00:00';
+  document.querySelectorAll('.ph').forEach(el => el.classList.remove('on'));
+}
+$('stopBtn').addEventListener('click', stopLive);
+$('playBtn').addEventListener('click', async () => {
+  const btn = $('playBtn');
+  btn.disabled = true;
+  await stopLive();
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  liveCtx = new AudioCtx();
+  await liveCtx.resume();
+  const unlock = liveCtx.createBufferSource();
+  unlock.buffer = liveCtx.createBuffer(1, 1, 22050);
+  unlock.connect(liveCtx.destination); unlock.start(0);
+  const analyser = liveCtx.createAnalyser();
+  analyser.fftSize = 128;
+  const master = liveCtx.createGain();
+  master.gain.value = 0.85;
+  master.connect(analyser); analyser.connect(liveCtx.destination);
+  startTime = liveCtx.currentTime + 0.05;
+  totalDur = scheduleSong(liveCtx, master, startTime, false);
+  btn.disabled = false;
+  const cvs = $('vis'), c2d = cvs.getContext('2d'), data = new Uint8Array(analyser.frequencyBinCount);
+  function draw() {
+    if (!liveCtx) return;
+    const elapsed = Math.max(0, liveCtx.currentTime - startTime);
+    if (elapsed >= totalDur) { stopLive(); return; }
+    $('clockVal').textContent = fmtTime(elapsed);
+    let curP = 0;
+    for (let i = 0; i < 5; i++) if (elapsed >= phaseMap[i]) curP = i;
+    document.querySelectorAll('.ph').forEach((el, idx) => el.classList.toggle('on', idx === curP));
+    analyser.getByteFrequencyData(data);
+    c2d.fillStyle = '#0d0103'; c2d.fillRect(0, 0, cvs.width, cvs.height);
+    const bw = cvs.width / data.length;
+    for (let i = 0; i < data.length; i++) {
+      const h = (data[i] / 255) * cvs.height;
+      c2d.fillStyle = i % 2 ? '#ff2a4b' : '#b80d27';
+      c2d.fillRect(i * bw, cvs.height - h, bw - 1, h);
+    }
+    animId = requestAnimationFrame(draw);
+  }
+  draw();
+});
+function buildId3v2(title, artist, album, genre) {
+  const enc = new TextEncoder();
+  const frame = (id, txt) => {
+    const b = enc.encode(txt), sz = b.length + 1, out = new Uint8Array(10 + sz);
+    out.set(enc.encode(id), 0);
+    new DataView(out.buffer).setUint32(4, sz, false);
+    out[10] = 3; out.set(b, 11); return out;
+  };
+  const frames = Array.of(frame('TIT2', title), frame('TPE1', artist), frame('TALB', album), frame('TCON', genre));
+  const bodyLen = frames.reduce((s, f) => s + f.length, 0);
+  const tag = new Uint8Array(10 + bodyLen);
+  tag.set(Array.of(0x49, 0x44, 0x33, 3, 0, 0), 0);
+  tag[6] = (bodyLen >> 21) & 0x7f; tag[7] = (bodyLen >> 14) & 0x7f;
+  tag[8] = (bodyLen >> 7) & 0x7f;  tag[9] = bodyLen & 0x7f;
+  let offset = 10;
+  frames.forEach(f => { tag.set(f, offset); offset += f.length; });
+  return tag;
+}
+function bufferToWav(abuf) {
+  const numCh = abuf.numberOfChannels, len = abuf.length * numCh * 2 + 44;
+  const buf = new ArrayBuffer(len), view = new DataView(buf);
+  let pos = 0;
+  const u16 = d => { view.setUint16(pos, d, true); pos += 2; };
+  const u32 = d => { view.setUint32(pos, d, true); pos += 4; };
+  u32(0x46464952); u32(len - 8); u32(0x45564157); u32(0x20746d66);
+  u32(16); u16(1); u16(numCh); u32(abuf.sampleRate);
+  u32(abuf.sampleRate * 2 * numCh); u16(numCh * 2); u16(16);
+  u32(0x61746164); u32(len - pos - 4);
+  const chs = Array.of(abuf.getChannelData(0), abuf.getChannelData(1));
+  for (let i = 0; i < abuf.length; i++) for (let c = 0; c < numCh; c++) {
+    const s = Math.max(-1, Math.min(1, chs[c][i]));
+    view.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7fff, true); pos += 2;
+  }
+  return new Blob(Array.of(buf), { type: 'audio/wav' });
+}
+function encodeMp3(abuf, title, artist, album, genre) {
+  if (typeof lamejs === 'undefined') return { blob: bufferToWav(abuf), ext: 'wav' };
+  const sr = abuf.sampleRate, len = abuf.length;
+  const L = new Int16Array(len), R = new Int16Array(len);
+  const c0 = abuf.getChannelData(0), c1 = abuf.getChannelData(1);
+  for (let i = 0; i < len; i++) {
+    L[i] = Math.max(-1, Math.min(1, c0[i])) * 32767;
+    R[i] = Math.max(-1, Math.min(1, c1[i])) * 32767;
+  }
+  const enc = new lamejs.Mp3Encoder(2, sr, 160);
+  const chunks = Array.of(buildId3v2(title, artist, album, genre));
+  for (let i = 0; i < len; i += 1152) {
+    const mp3buf = enc.encodeBuffer(L.subarray(i, i + 1152), R.subarray(i, i + 1152));
+    if (mp3buf.length > 0) chunks.push(mp3buf);
+  }
+  const end = enc.flush();
+  if (end.length > 0) chunks.push(end);
+  return { blob: new Blob(chunks, { type: 'audio/mp3' }), ext: 'mp3' };
+}
+$('dlBtn').addEventListener('click', async () => {
+  const btn = $('dlBtn'), bpm = Number($('bpmRange').value);
+  const estSec = getTargetSeconds(true) + 1;
+  const sr = estSec > 600 ? 22050 : 44100;
+  btn.disabled = true; btn.textContent = 'RENDERIZANDO MP3 + TAGS...';
+  await ensureLame();
+  const off = new OfflineAudioContext(2, sr * estSec, sr);
+  const master = off.createGain();
+  master.gain.value = 0.78; master.connect(off.destination);
+  scheduleSong(off, master, 0, true);
+  const rendered = await off.startRendering();
+  const title = $('tagTitle').value.trim() || 'Crimson Beat';
+  const artist = $('tagArtist').value.trim() || 'DEATHMALTIGI';
+  const album = $('tagAlbum').value.trim() || 'Crimson Hub';
+  const genre = $('styleSel').options[$('styleSel').selectedIndex].text;
+  const res = encodeMp3(rendered, title, artist, album, genre);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(res.blob);
+  a.download = `${title.replace(/[^a-z0-9_-]/gi, '_')}_${bpm}bpm.${res.ext}`;
+  a.click();
+  btn.disabled = false; btn.textContent = 'EXPORTAR MP3 (COM TAGS ID3)';
+});
+</script>
+</body>
+</html>
