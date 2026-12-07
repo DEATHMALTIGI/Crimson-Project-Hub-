@@ -1,57 +1,47 @@
 # 🔴 CRIMSON PROJECT HUB
 
-Ecossistema de aplicações web leves, responsivas e *mobile-first* desenvolvidas em HTML, CSS e JavaScript puro, otimizadas para rodar 100% localmente no navegador sem precisar instalar nada.
+Ecossistema portátil de aplicações web **100% client-side** desenvolvido em **HTML5, CSS3 e JavaScript puro (Vanilla)** por **DEATHMALTIGI** (*DeathWega / Maltigi Crimson*).
 
-## 🌐 Acesse os Módulos Online
-
-- 🕹️ **[CRIMSON EMU — Emulador Web Multi-Consoles](./index.html)**
-- 
-- 🎧 **[CRIMSON SOUND — Player & Sintetizador Web Audio](./sounds/)** : https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/sounds/
-- 
-- 🧱 **[CRIMSON ENGINE 2.5D — Criador de Jogos](./engine/)** : https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/engine/
-- 
-
-- 🎥 **[CRIMSON THEATRE - Midia player de videos](./theatre/)** : https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/theatre/
-
- 🎹 **[CRIMSON BEATMAKER - Criador procedural de músicas sem IA](./Beatmaker/)** : https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/Beatmaker/
----
-
-## 📂 Estrutura do Repositório
-
-- `index.html` — Emulador web multi-consoles conectado à CDN do EmulatorJS com núcleos leves para dispositivos móveis.
-- `sounds/` — Player de áudio offline com armazenamento via `IndexedDB`, visualizador de espectro em `<canvas>` e sintetizador via `Web Audio API`.
-- `engine/` — Game engine Top-Down 2.5D com editor de mapas em grid `12x12`, terminal JS ao vivo e exportação de jogos independentes em `.html`.
+Projetado com interface *mobile-first* travada em `100dvh`, estética carmesim neon e zero dependências de backend para rodar localmente ou via **GitHub Pages** no Android, iOS e Desktop.
 
 ---
 
-## 🧩 Formato `.crimson` & Criação de Fases
+## 🧩 Módulos do Ecossistema
 
-A **CRIMSON ENGINE 2.5D** utiliza cartuchos próprios com extensão **`.crimson`** e também suporta a importação de mapas numéricos externos (**`.txt`** e **`.csv`**).
+### 1. 🎮 CRIMSON EMU (`index.html`)
+Emulador web multi-consoles integrado à CDN oficial do EmulatorJS com núcleos leves otimizados:
+* **Sistemas suportados:** N64, NDS, PS1, PSP, SNES, GBA, GB, NES e Mega Drive.
+* **Aviso Legal:** Nenhuma ROM ou arquivo protegido por direitos autorais é hospedado; o usuário carrega seus próprios arquivos locais.
 
-Qualquer pessoa pode criar uma fase editando uma grade `12x12` com os IDs oficiais abaixo:
+### 2. 🎧 CRIMSON SOUND (`sounds/index.html`)
+Player de áudio estilo streaming com persistência offline:
+* Visualizador de espectro neon em Canvas em tempo real.
+* Busca instantânea, sistema de favoritos, modos *Shuffle* e *Repeat*.
+* Armazenamento offline via **IndexedDB**, importação de arquivos locais e 3 faixas sintetizadas nativamente via **Web Audio API**. (https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/sounds/)
 
-| ID | Objeto | Função no Jogo |
-| :---: | :--- | :--- |
-| `0` | Chão / Vazio | Caminho livre para movimentação |
-| `1` | Bloco | Parede sólida (com extrusão 2.5D) |
-| `2` | Pilar | Obstáculo sólido alto |
-| `3` | Lava | Armadilha que tira 1 vida ao pisar |
-| `4` | Gema | Item coletável para vencer a fase |
-| `5` | Inimigo | Tira 1 vida ao encostar |
-| `6` | NPC | Exibe caixa de diálogo ao interagir |
-| `7` | Início | Ponto de spawn do jogador |
+### 3. 🕹️ CRIMSON ENGINE 2.5D (`engine/index.html`)
+Game engine *Top-Down* 2.5D baseada em grid `12x12`:
+* Gerenciador de projetos via `localStorage` e suporte a cartuchos binários exclusivos (`.crimson`).
+* Importação universal (`.crimson`, `.txt`, `.csv`), terminal JavaScript integrado e exportação em arquivo HTML independente.* (https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/engine/)*
+
+### 4. 📼 CRIMSON THEATRE (`theatre/index.html`)
+Player de vídeo local (`.mp4`, `.webm`, `.mov`, `.mkv`) imune ao bug de tela preta no Firefox Android / ZArchiver:
+* **6 modos visuais:** VHS 1998, TV CRT, CCTV, Night Vision, Cinema Noir e Limpo.
+* Controle de velocidade, proporções (`FIT`, `FILL`, `16:9`, `4:3`) e efeito `GLITCH` em tempo real.(https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/theatre/)
+
+### 5. 🎹 CRIMSON BEATMAKER (`beat/index.html`)
+Estúdio musical procedural e matemático **100% offline** via Web Audio API:
+* **8 estilos:** Osu Rhythm / J-Core, Geometry Dash, Dubstep, Cyberpunk / Darksynth, Videogame 16-Bit, FNF Lead, Lo-Fi Chill e Rock / Reggaeton Dembow (+ Música com Referência Local).
+* Estrutura dinâmica em 5 fases (`INTRO`, `CONSTRUÇÃO`, `PRÉ-DROP`, `DROP`, `FINAL`), duração livre (`00:10` a `60:00`), BPM ajustável (`50` a `195`) e exportação MP3 `44.1kHz` com Tags ID3v2.3 via `lamejs`.(https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/Beatmaker/)
+
+### 6. 🔡 CRIMSON GLYPH (`font/index.html`)
+Conversor visual de arte textual e gerador de tipografia sombria/glitch:
+* Converte imagens locais, GIFs animados (com leitura real de bytes e loop contínuo) e vídeos curtos para **Braille Ultra-HD (2x4)**, **ASCII Clássico** e **Blocos ANSI Sólidos**.
+* Controles em tempo real de densidade, brilho e paleta neon, além de gerador de texto **Zalgo / Analog Horror**, **Rúnico** e **Gótico**.
+* Exportação rápida para área de transferência, imagem **PNG** e gravação de animação ASCII em **`.webm`**.(https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/Glyph)
 
 ---
 
-## ⚙️ Como Funciona
-
-- **Execução 100% Local:** Todos os arquivos, ROMs, músicas ou projetos carregados são processados diretamente na memória do navegador do usuário e nunca são enviados para nenhum servidor.
-- **Foco Mobile-First:** Interface adaptada para telas touch no Android, com altura dinâmica (`100dvh`), bloqueio de gestos acidentais e controles virtuais táteis.
-
----
-
-## ⚖️ Aviso Legal & Licença
-
-Este repositório contém apenas o código-fonte das interfaces web e utiliza motores de código aberto (como o **EmulatorJS**). **Nenhuma ROM, BIOS, arquivo de áudio ou mídia protegida por direitos autorais está hospedada neste repositório.** Utilize apenas backups legais dos seus próprios arquivos ou títulos *homebrew* gratuitos.
-
-*Source-Available — Todos os direitos reservados (`DEATHMALTIGI`).*
+## 📜 Licença & Termos de Uso
+**Source Available — Personal Use Only**  
+© **DEATHMALTIGI** (*DeathWega / Maltigi Crimson*). Todos os direitos reservados. O código-fonte está disponível para estudo e uso pessoal; redistribuição comercial ou hospedagem de mídias protegidas por direitos autorais não são permitidas.
