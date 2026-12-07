@@ -36,7 +36,7 @@
     box-shadow: 0 0 12px rgba(217, 20, 50, 0.35);
   }
   .crimson-card {
-    position: relative; width: 100%; max-width: 440px; max-height: 90dvh;
+    position: relative; width: 100%; max-width: 440px;
     background: var(--card-bg); border: 2px solid var(--neon-border);
     border-radius: 22px; padding: 16px 18px;
     box-shadow: 0 0 35px rgba(217, 20, 50, 0.28);
@@ -51,7 +51,6 @@
     font-size: 0.66rem; letter-spacing: 2.5px; color: #d6b8bc;
     margin-top: 2px; text-transform: uppercase;
   }
-
   .field-label {
     font-size: 0.66rem; font-weight: 800; letter-spacing: 1.5px;
     color: var(--label-pink); text-transform: uppercase; margin-bottom: 3px;
@@ -65,17 +64,22 @@
   input[type="range"] { padding: 3px; accent-color: var(--neon-glow); cursor: pointer; }
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .ascii-screen {
-    width: 100%; height: 165px; background: #050001;
+    width: 100%; height: 180px; min-height: 180px; max-height: 180px;
+    flex-shrink: 0; background: #050001;
     border: 1.5px solid #590a16; border-radius: 12px;
-    padding: 6px; overflow: auto; font-family: monospace;
-    font-size: 6px; line-height: 1.05; letter-spacing: 0;
-    color: #ff2a4b; white-space: pre; text-align: center;
-    -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    overflow: hidden; position: relative;
     display: flex; align-items: center; justify-content: center;
   }
-  .ascii-screen.text-mode {
-    font-size: 1.05rem; line-height: 1.4; white-space: pre-wrap;
-    word-break: break-word; font-family: inherit; margin: auto;
+  #asciiInner {
+    font-family: monospace; font-size: 10px; line-height: 10px;
+    letter-spacing: 0; color: #ff2a4b; white-space: pre;
+    text-align: center; transform-origin: center center;
+    -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  }
+  #asciiInner.text-mode {
+    font-size: 1.05rem; line-height: 1.35; white-space: pre-wrap;
+    word-break: break-word; font-family: inherit; padding: 10px;
+    transform: none !important;
   }
   .btn-primary {
     width: 100%; background: var(--btn-red); color: #fff;
@@ -100,7 +104,6 @@
   }
 </style>
 </head>
-
 <body>
   <div class="top-bar">
     <a href="../index.html" class="nav-pill">◀ HUB</a>
@@ -151,7 +154,9 @@
       <input type="text" id="txtInput" placeholder="Ex: DEATHWEGA — CRIMSON" value="DEATHWEGA">
     </div>
 
-    <div class="ascii-screen" id="outputScreen">CARREGUE UMA IMAGEM OU GIF ABAIXO</div>
+    <div class="ascii-screen" id="outputScreen">
+      <div id="asciiInner" class="text-mode">CARREGUE UMA IMAGEM OU GIF ABAIXO</div>
+    </div>
 
     <input type="file" id="imgInput" accept="image/*,video/mp4,video/webm" style="display:none;">
     <button class="btn-primary" id="mainActionBtn">CARREGAR IMAGEM / GIF</button>
@@ -170,7 +175,6 @@
     <div id="ghostStage"></div>
   </main>
   <canvas id="workCanvas" style="display:none;"></canvas>
-
 <script>
   const modeSelect = document.getElementById('modeSelect');
   const imgControls = document.getElementById('imgControls');
@@ -182,6 +186,7 @@
   const colorSelect = document.getElementById('colorSelect');
   const txtInput = document.getElementById('txtInput');
   const outputScreen = document.getElementById('outputScreen');
+  const asciiInner = document.getElementById('asciiInner');
   const imgInput = document.getElementById('imgInput');
   const mainActionBtn = document.getElementById('mainActionBtn');
   const gifPlayBtn = document.getElementById('gifPlayBtn');
@@ -206,7 +211,7 @@
     const mode = modeSelect.value;
     const isBraille = mode === 'braille';
     const w = isBraille ? cols * 2 : cols;
-    const aspectFix = isBraille ? 1.0 : 0.48;
+    const aspectFix = isBraille ? 1.12 : 0.55;
     const h = Math.max(4, Math.round(w * (srcH / srcW) * aspectFix));
     canvas.width = w; canvas.height = h;
     ctx.clearRect(0, 0, w, h);
@@ -240,13 +245,14 @@
         out += "\n";
       }
     }
-    outputScreen.classList.remove('text-mode');
-    const screenW = Math.max(240, outputScreen.clientWidth - 16);
-    const charRatio = isBraille ? 0.62 : 0.60;
-    const fSize = Math.max(2.6, Math.min(7.5, +(screenW / (cols * charRatio)).toFixed(2)));
-    outputScreen.style.fontSize = fSize + "px";
-    outputScreen.style.lineHeight = (fSize * 1.05) + "px";
-    outputScreen.textContent = out;
+    asciiInner.classList.remove('text-mode');
+    asciiInner.textContent = out;
+    const boxW = outputScreen.clientWidth - 12;
+    const boxH = outputScreen.clientHeight - 12;
+    const innerW = asciiInner.offsetWidth || 1;
+    const innerH = asciiInner.offsetHeight || 1;
+    const scale = Math.min(boxW / innerW, boxH / innerH);
+    asciiInner.style.transform = `scale(${scale.toFixed(4)})`;
   }
 
   function stepAnimation() {
@@ -278,7 +284,6 @@
       if (loadedImg) renderSource(loadedImg, loadedImg.naturalWidth, loadedImg.naturalHeight);
     }
   }
-
   function processText() {
     stopGifLoop(); gifPlaying = false;
     gifPlayBtn.style.display = 'none'; animExportBtn.style.display = 'none';
@@ -301,9 +306,9 @@
         }
       }
     }
-    outputScreen.classList.add('text-mode');
-    outputScreen.style.fontSize = "1.1rem"; outputScreen.style.lineHeight = "1.45";
-    outputScreen.textContent = res;
+    asciiInner.classList.add('text-mode');
+    asciiInner.style.transform = "none";
+    asciiInner.textContent = res;
   }
 
   function updateUI() {
@@ -311,10 +316,10 @@
     imgControls.style.display = isText ? 'none' : 'block';
     txtControls.style.display = isText ? 'block' : 'none';
     mainActionBtn.textContent = isText ? 'REGENERAR GLITCH' : 'CARREGAR IMAGEM / GIF';
-    outputScreen.style.color = colorSelect.value;
+    asciiInner.style.color = colorSelect.value;
     if (isText) processText();
     else if (loadedImg || loadedVideo) processImage();
-    else { outputScreen.classList.remove('text-mode'); outputScreen.textContent = "CARREGUE UMA IMAGEM OU GIF ABAIXO"; }
+    else { asciiInner.classList.add('text-mode'); asciiInner.textContent = "CARREGUE UMA IMAGEM OU GIF ABAIXO"; }
   }
 
   gifPlayBtn.addEventListener('click', () => { gifPlaying = !gifPlaying; processImage(); });
@@ -332,7 +337,8 @@
     const file = e.target.files[0]; if (!file) return;
     stopGifLoop(); gifPlaying = false; loadedImg = null; loadedVideo = null; isAnimatedFile = false;
     ghostStage.innerHTML = "";
-    outputScreen.textContent = "CARREGANDO...";
+    asciiInner.classList.add('text-mode');
+    asciiInner.textContent = "CARREGANDO...";
 
     const buf = await file.arrayBuffer();
     const sig = String.fromCharCode(...new Uint8Array(buf.slice(0, 12)));
@@ -358,19 +364,18 @@
       gifPlaying = isAnimatedFile;
       processImage();
     };
-    img.onerror = () => { outputScreen.textContent = "FORMATO NÃO SUPORTADO"; };
+    img.onerror = () => { asciiInner.textContent = "FORMATO NÃO SUPORTADO"; };
     img.src = blobUrl;
     ghostStage.appendChild(img);
   });
-
   document.getElementById('copyBtn').addEventListener('click', () => {
-    navigator.clipboard.writeText(outputScreen.textContent);
+    navigator.clipboard.writeText(asciiInner.textContent);
     const btn = document.getElementById('copyBtn');
     btn.textContent = "COPIADO!"; setTimeout(() => btn.textContent = "COPIAR TEXTO", 1400);
   });
 
   document.getElementById('pngBtn').addEventListener('click', () => {
-    const lines = outputScreen.textContent.split('\n');
+    const lines = asciiInner.textContent.split('\n');
     const outCanvas = document.createElement('canvas');
     const oCtx = outCanvas.getContext('2d');
     const fSize = 16;
@@ -390,7 +395,7 @@
     animExportBtn.textContent = "GRAVANDO LOOP..."; animExportBtn.disabled = true;
     gifPlaying = true; stepAnimation();
 
-    const lines = outputScreen.textContent.split('\n');
+    const lines = asciiInner.textContent.split('\n');
     const fSize = 14;
     const recCanvas = document.createElement('canvas');
     const rCtx = recCanvas.getContext('2d');
@@ -416,7 +421,7 @@
       rCtx.fillStyle = "#080001"; rCtx.fillRect(0, 0, recCanvas.width, recCanvas.height);
       rCtx.fillStyle = colorSelect.value;
       rCtx.font = `bold ${fSize}px monospace`;
-      outputScreen.textContent.split('\n').forEach((ln, idx) => rCtx.fillText(ln, 20, 28 + idx * fSize));
+      asciiInner.textContent.split('\n').forEach((ln, idx) => rCtx.fillText(ln, 20, 28 + idx * fSize));
       await new Promise(r => setTimeout(r, 65));
     }
     recorder.stop();
@@ -424,4 +429,3 @@
 </script>
 </body>
 </html>
-
