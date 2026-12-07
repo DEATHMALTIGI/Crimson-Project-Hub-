@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CRIMSON GLITCH — Analog Horror &amp; VHS Lab</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      height: 100dvh; overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #5e0712 0%, #2a0207 45%, #080001 100%);
+      color: #fff; font-family: 'Segoe UI', system-ui, sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 8px;
+    }
+    .top-nav {
+      width: 100%; max-width: 440px; display: flex; justify-content: flex-end;
+      gap: 6px; margin-bottom: 6px;
+    }
+    .pill-btn {
+      background: linear-gradient(180deg, #b80b25 0%, #7d0517 100%);
+      color: #fff; border: 1px solid #ff2a4b; border-radius: 999px;
+      padding: 4px 11px; font-size: 10px; font-weight: 800; letter-spacing: 1px;
+      text-decoration: none; box-shadow: 0 3px 0 #45020c, 0 0 10px rgba(255,42,75,0.4);
+      text-transform: uppercase;
+    }
+    .card {
+      width: 100%; max-width: 440px; background: rgba(13, 2, 4, 0.94);
+      border: 1.5px solid #d91432; border-radius: 20px; padding: 12px;
+      box-shadow: 0 0 35px rgba(217, 20, 50, 0.28), inset 0 0 18px rgba(94, 7, 18, 0.4);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    h1 {
+      text-align: center; color: #ff2a4b; font-size: 20px; font-weight: 900;
+      letter-spacing: 3px; text-shadow: 0 0 14px rgba(255, 42, 75, 0.75);
+    }
+    .subtitle {
+      text-align: center; color: #d8a0a8; font-size: 9px; letter-spacing: 2px;
+      text-transform: uppercase; margin-top: -5px;
+    }
+    .viewport {
+      width: 100%; height: 185px; background: #030001; border: 1px solid #8a0c1f;
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative; cursor: crosshair;
+    }
+    canvas { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    .badge-dna {
+      position: absolute; bottom: 5px; left: 6px; right: 6px;
+      font-family: monospace; font-size: 8.5px; color: #ff6b81;
+      background: rgba(8, 0, 1, 0.84); padding: 3px 6px; border-radius: 4px;
+      border-left: 2px solid #ff2a4b; pointer-events: none;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tabs { display: flex; gap: 5px; }
+    .tab-btn {
+      flex: 1; background: #170306; color: #b87a84; border: 1px solid #6b0918;
+      border-radius: 8px; padding: 6px 4px; font-size: 9.5px; font-weight: 800;
+      letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #420610; color: #fff; border-color: #ff2a4b;
+      box-shadow: 0 0 10px rgba(255, 42, 75, 0.35);
+    }
+    .panel { display: none; flex-direction: column; gap: 6px; min-height: 118px; justify-content: center; }
+    .panel.active { display: flex; }
+    .row { display: flex; gap: 6px; align-items: center; }
+    select, input[type="text"] {
+      flex: 1; background: #140306; color: #fff; border: 1px solid #8a0c1f;
+      border-radius: 8px; padding: 6px 8px; font-size: 10.5px; outline: none;
+    }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #140306; border: 1px solid #8a0c1f; border-radius: 8px;
+      padding: 5px 9px; font-size: 10px; color: #ff8fa0; font-weight: 800; cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] { accent-color: #ff2a4b; width: 15px; height: 15px; cursor: pointer; }
+    .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+    .s-box { display: flex; flex-direction: column; }
+    .s-box label { font-size: 8.5px; color: #d8a0a8; display: flex; justify-content: space-between; text-transform: uppercase; }
+    input[type="range"] { accent-color: #ff2a4b; width: 100%; height: 12px; cursor: pointer; }
+    .btn-main {
+      background: linear-gradient(180deg, #d91432 0%, #99081e 100%);
+      color: #fff; border: 1px solid #ff4d6a; border-radius: 12px; padding: 9px;
+      font-size: 12px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase;
+      cursor: pointer; box-shadow: 0 4px 0 #4a030e, 0 0 16px rgba(217, 20, 50, 0.45);
+    }
+    .btn-main:active { transform: translateY(3px); box-shadow: 0 1px 0 #4a030e; }
+    .btn-sec {
+      flex: 1; background: #1c0408; color: #ff8fa0; border: 1px solid #8a0c1f;
+      border-radius: 9px; padding: 6px; font-size: 10px; font-weight: 800;
+      letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer;
+    }
+    .footer-note { text-align: center; font-size: 8px; color: #9e6b73; line-height: 1.2; }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="../index.html" class="pill-btn">EMU</a>
+    <a href="../beat/index.html" class="pill-btn">BEAT</a>
+    <a href="../font/index.html" class="pill-btn">GLYPH</a>
+  </nav>
+  <main class="card">
+    <h1>CRIMSON GLITCH</h1>
+    <div class="subtitle">ANALOG HORROR &amp; VHS SHADER LAB</div>
+    <div class="viewport" id="vp">
+      <canvas id="cv" width="600" height="600"></canvas>
+      <div class="badge-dna" id="dnaInfo">ARRASTE NO VISOR PARA MOVER A ENTIDADE</div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="p1">1. ENTIDADE</button>
+      <button class="tab-btn" data-tab="p2">2. VHS &amp; FX (8)</button>
+      <button class="tab-btn" data-tab="p3">3. FITA &amp; PNG</button>
+    </div>
+
+    <div class="panel active" id="p1">
+      <div class="row">
+        <select id="univSel">
+          <option value="RANDOM">UNIVERSO: HÍBRIDO ALEATÓRIO</option>
+          <option value="MANDELA">MANDELA (ALTERNATES)</option>
+          <option value="BLOODBATH">BLOODBATH (COLOSSO TÉRMICO)</option>
+          <option value="MYCELIUM">MYCELIUM (INFECÇÃO FRACTAL)</option>
+          <option value="SMILE">SMILE (EPIDEMIA DO SORRISO)</option>
+          <option value="PAINTER">ARTE: ÓLEO GROTESCO (PAINTER)</option>
+          <option value="VESSEL">VESSEL (FUSÃO ORGÂNICA)</option>
+        </select>
+        <select id="poseSel">
+          <option value="CORNER">CANTO DA SALA</option>
+          <option value="CLOSEUP">CLOSE-UP ROSTO</option>
+          <option value="HALLWAY">CORREDOR ESCURO</option>
+        </select>
+      </div>
+      <div class="row">
+        <label class="toggle-row" style="flex:1;">
+          <span>MODO BIOMASSA / HORROR</span>
+          <input type="checkbox" id="goreToggle" />
+        </label>
+        <select id="goreSel" style="display:none; flex:1;">
+          <option value="1">NÍVEL: LEVE</option>
+          <option value="2" selected>NÍVEL: MÉDIO</option>
+          <option value="3">NÍVEL: ALTO</option>
+          <option value="4">NÍVEL: EXTREMO</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel" id="p2">
+      <div class="sliders">
+        <div class="s-box"><label><span>RGB SPLIT</span><span id="vRgb">14</span></label><input type="range" id="sRgb" min="0" max="45" value="14" /></div>
+        <div class="s-box"><label><span>VHS TEAR</span><span id="vGlitch">18</span></label><input type="range" id="sGlitch" min="0" max="50" value="18" /></div>
+        <div class="s-box"><label><span>MAGNETIC WARP</span><span id="vWarp">10</span></label><input type="range" id="sWarp" min="0" max="40" value="10" /></div>
+        <div class="s-box"><label><span>TRACKING BAR</span><span id="vTrack">25</span></label><input type="range" id="sTrack" min="0" max="100" value="25" /></div>
+        <div class="s-box"><label><span>BITCRUSH</span><span id="vCrush">0</span></label><input type="range" id="sCrush" min="0" max="6" value="0" /></div>
+        <div class="s-box"><label><span>SCANLINES</span><span id="vScan">60</span></label><input type="range" id="sScan" min="0" max="100" value="60" /></div>
+        <div class="s-box"><label><span>ANALOG NOISE</span><span id="vNoise">30</span></label><input type="range" id="sNoise" min="0" max="80" value="30" /></div>
+        <div class="s-box"><label><span>VIGNETTE DREAD</span><span id="vVig">65</span></label><input type="range" id="sVig" min="0" max="100" value="65" /></div>
+      </div>
+    </div>
+
+    <div class="panel" id="p3">
+      <div class="row">
+        <select id="resSel">
+          <option value="600x600">600x600 (CAPA NG)</option>
+          <option value="1600x616">1600x616 (BANNER)</option>
+        </select>
+        <select id="renderMode">
+          <option value="SMOOTH">RENDER: SUAVE / VETORIAL</option>
+          <option value="PIXEL">RENDER: PIXEL CRT</option>
+        </select>
+      </div>
+      <div class="row">
+        <select id="palSel">
+          <option value="crimson">PALETA: CRIMSON BLOOD</option>
+          <option value="cctv">PALETA: CCTV MONO</option>
+          <option value="night">PALETA: NIGHT VISION</option>
+          <option value="sepia">PALETA: CURSED ARCHIVE</option>
+        </select>
+        <input type="text" id="tapeLabel" placeholder="TÍTULO (EX: DEATHWEGA)" maxlength="24" />
+      </div>
+      <div class="row">
+        <button class="btn-sec" onclick="document.getElementById('imgIn').click()">+ IMPORTAR IMG</button>
+        <input type="file" id="imgIn" accept="image/*" hidden />
+        <button class="btn-sec" id="btnClearImg" style="display:none;">REMOVER IMG</button>
+        <button class="btn-sec" id="btnResetFx">RESETAR FX</button>
+      </div>
+    </div>
+
+    <button class="btn-main" id="btnMutate">MUTAR ENTIDADE (NOVA SEED)</button>
+    <div class="row">
+      <button class="btn-sec" id="btnExport">BAIXAR PNG NATIVO</button>
+    </div>
+    <div class="footer-note">CRIMSON HUB &copy; DEATHMALTIGI &mdash; 100% Procedural Canvas 2D &bull; Offline Ready.</div>
+  </main>
+  <script>
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    const off = document.createElement('canvas');
+    const octx = off.getContext('2d');
+    let seed = Math.floor(Math.random() * 999999);
+    let userImg = null;
+    let entityOffset = { x: 0, y: 0 };
+
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    const UNIVERSES = ['MANDELA', 'BLOODBATH', 'MYCELIUM', 'SMILE', 'PAINTER', 'VESSEL'];
+
+    function generateDNA(rng) {
+      const forced = document.getElementById('univSel').value;
+      const main = forced === 'RANDOM' ? UNIVERSES[Math.floor(rng() * UNIVERSES.length)] : forced;
+      let sub = UNIVERSES[Math.floor(rng() * UNIVERSES.length)];
+      if (sub === main) sub = UNIVERSES[(UNIVERSES.indexOf(main) + 1) % UNIVERSES.length];
+      const roll = rng();
+      return {
+        main: main,
+        sub: sub,
+        subBass: roll > 0.95,
+        asym: (rng() - 0.5) * 0.6,
+        eyeCount: 1 + Math.floor(rng() * 4),
+        scaleVar: 0.75 + rng() * 0.55
+      };
+    }
+
+    function paintGlow(c, x, y, rx, ry, c1, c2, a = 1) {
+      c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(1, Math.max(0.1, ry / rx));
+      const g = c.createRadialGradient(0, 0, rx * 0.04, 0, 0, rx);
+      g.addColorStop(0, c1); g.addColorStop(0.55, c2); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, rx, 0, Math.PI * 2); c.fill(); c.restore();
+    }
+    function drawEnvironment(c, w, h, rng, dna, dread) {
+      c.fillStyle = '#030001'; c.fillRect(0, 0, w, h);
+      const pose = document.getElementById('poseSel').value;
+
+      if (pose === 'CORNER') {
+        const cx = w * (0.22 + rng() * 0.56);
+        const g1 = c.createLinearGradient(0, 0, cx, 0);
+        g1.addColorStop(0, '#050001'); g1.addColorStop(1, '#2b030a');
+        c.fillStyle = g1; c.fillRect(0, 0, cx, h);
+        const g2 = c.createLinearGradient(cx, 0, w, 0);
+        g2.addColorStop(0, '#140104'); g2.addColorStop(1, '#020000');
+        c.fillStyle = g2; c.fillRect(cx, 0, w - cx, h);
+        c.strokeStyle = 'rgba(255,42,75,0.22)'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(cx, 0); c.lineTo(cx, h); c.stroke();
+      } else if (pose === 'HALLWAY') {
+        const vx = w * 0.5 + entityOffset.x * 0.2, vy = h * 0.45;
+        paintGlow(c, vx, vy, w * 0.7, h * 0.7, '#3b040e', '#0d0103', 1);
+        c.strokeStyle = 'rgba(217,20,50,0.28)'; c.lineWidth = 2;
+        for (let i = 1; i <= 6; i++) {
+          const s = i * 0.16;
+          c.strokeRect(vx - w * s * 0.5, vy - h * s * 0.5, w * s, h * s);
+        }
+      } else {
+        paintGlow(c, w * 0.5, h * 0.45, w * 0.65, h * 0.65, '#33030b', '#050001', 1);
+      }
+
+      if (dread >= 2) {
+        const branches = dread * 10;
+        for (let b = 0; b < branches; b++) {
+          let bx = rng() > 0.5 ? (rng() > 0.5 ? 0 : w) : rng() * w;
+          let by = (bx === 0 || bx === w) ? rng() * h : (rng() > 0.5 ? 0 : h);
+          let ang = Math.atan2(h * 0.5 - by, w * 0.5 - bx) + (rng() - 0.5) * 0.9;
+          let thick = (8 + dread * 5) * (0.6 + rng() * 0.8);
+          for (let step = 0; step < 12; step++) {
+            const nx = bx + Math.cos(ang) * (w * 0.045);
+            const ny = by + Math.sin(ang) * (h * 0.045);
+            c.strokeStyle = step % 2 === 0 ? '#5c0614' : '#260107';
+            c.lineWidth = thick; c.lineCap = 'round';
+            c.beginPath(); c.moveTo(bx, by); c.lineTo(nx, ny); c.stroke();
+            c.strokeStyle = 'rgba(255, 70, 95, 0.28)'; c.lineWidth = thick * 0.25;
+            c.beginPath(); c.moveTo(bx - 2, by - 2); c.lineTo(nx - 2, ny - 2); c.stroke();
+            bx = nx; by = ny; ang += (rng() - 0.5) * 0.65; thick *= 0.86;
+          }
+          if (dread >= 3 && rng() > 0.45) {
+            paintGlow(c, bx, by, 18, 14, '#020000', '#3d030c', 0.95);
+            paintGlow(c, bx, by, 9, 7, '#f5dce0', '#8a1124', 0.95);
+            c.fillStyle = '#020000'; c.beginPath(); c.arc(bx, by, 2.5, 0, Math.PI * 2); c.fill();
+          }
+        }
+      }
+    }
+    function drawEntity(c, w, h, rng, dna, dread) {
+      const isClose = document.getElementById('poseSel').value === 'CLOSEUP';
+      const cx = w * (0.32 + rng() * 0.36) + entityOffset.x;
+      const cy = (isClose ? h * 0.46 : h * (0.48 + rng() * 0.14)) + entityOffset.y;
+      const sz = Math.min(w, h) * (isClose ? 0.34 : 0.21) * dna.scaleVar;
+      c.save();
+
+      const brushStroke = (x, y, bw, bh, ang, col, a = 0.85) => {
+        c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(ang);
+        c.fillStyle = col; c.beginPath(); c.ellipse(0, 0, bw, bh, 0, 0, Math.PI * 2); c.fill();
+        c.restore();
+      };
+
+      if (dna.main === 'PAINTER') {
+        for (let bg = 0; bg < 85; bg++) {
+          brushStroke(rng() * w, rng() * h, 24 + rng() * 65, 8 + rng() * 22,
+            (rng() - 0.5) * 1.4, rng() > 0.55 ? '#260308' : (rng() > 0.4 ? '#080001' : '#3d151b'), 0.65);
+        }
+        for (let b = 0; b < 55; b++) {
+          const bx = cx + (rng() - 0.5) * sz * 1.6, by = cy + sz * 0.65 + (rng() - 0.3) * sz * 1.4;
+          brushStroke(bx, by, sz * (0.18 + rng() * 0.35), sz * (0.08 + rng() * 0.16),
+            (rng() - 0.5) * 0.8, rng() > 0.4 ? '#070001' : '#4a0611', 0.88);
+        }
+        const hy = cy - sz * 0.38;
+        const oilPalette = ['#9e7d76', '#6e4744', '#c9aba3', '#3b0910', '#120103'];
+        for (let f = 0; f < 95; f++) {
+          const ang = rng() * Math.PI * 2, dist = Math.pow(rng(), 0.7);
+          const fx = cx + Math.cos(ang) * sz * 0.68 * dist;
+          const fy = hy + Math.sin(ang) * sz * 0.92 * dist;
+          brushStroke(fx, fy, sz * (0.08 + rng() * 0.22), sz * (0.04 + rng() * 0.11),
+            (rng() - 0.5) * 1.8, oilPalette[Math.floor(rng() * oilPalette.length)], 0.78);
+        }
+        brushStroke(cx, hy + sz * 0.45, sz * 0.36, sz * (0.14 + dread * 0.05), 0.08, '#030001', 0.95);
+        brushStroke(cx, hy + sz * 0.48, sz * 0.3, sz * 0.05, -0.05, '#8a0c1f', 0.75);
+      } else if (dna.main === 'BLOODBATH') {
+        c.fillStyle = '#030001'; c.strokeStyle = '#9e0b22'; c.lineWidth = 2.5;
+        c.beginPath(); c.moveTo(cx - sz * 1.8, h);
+        c.quadraticCurveTo(cx - sz * 0.6, cy - sz * 1.1, cx + sz * 1.5, cy + sz * 0.3);
+        c.lineTo(cx + sz * 1.8, h); c.fill(); c.stroke();
+        for (let s = -4; s <= 3; s++) {
+          const sx = cx + s * sz * 0.35, sy = cy - sz * (0.45 - Math.abs(s) * 0.08);
+          c.beginPath(); c.moveTo(sx - 18, sy + 40);
+          c.lineTo(sx - 10, sy - (55 + rng() * 55)); c.lineTo(sx + 22, sy + 40); c.fill(); c.stroke();
+        }
+        paintGlow(c, cx + sz * 0.55, cy - sz * 0.15, sz * 0.32, sz * 0.22, '#ff1e3c', '#4a030e', 1);
+      }
+      else if (dna.main === 'MYCELIUM') {
+        for (let t = 0; t < 14; t++) {
+          let tx = cx, ty = cy, ang = (t / 14) * Math.PI * 2 + rng();
+          for (let k = 0; k < 10; k++) {
+            const nx = tx + Math.cos(ang) * sz * 0.24, ny = ty + Math.sin(ang) * sz * 0.24;
+            c.strokeStyle = k < 4 ? '#040001' : '#4a0510'; c.lineWidth = (11 - k) * 2.4;
+            c.beginPath(); c.moveTo(tx, ty); c.lineTo(nx, ny); c.stroke();
+            tx = nx; ty = ny; ang += (rng() - 0.5) * 0.9;
+          }
+        }
+        paintGlow(c, cx, cy, sz * 0.85, sz * 0.85, '#030001', '#38030b', 0.98);
+      } else if (dna.main === 'SMILE') {
+        paintGlow(c, cx, cy, sz * 1.3, sz * 1.4, '#080001', '#2e030a', 0.98);
+        const mw = sz * 1.05, my = cy + sz * 0.25;
+        c.fillStyle = '#020000'; c.strokeStyle = '#ff2a4b'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(cx - mw, my - sz * 0.45);
+        c.quadraticCurveTo(cx, my + sz * 0.95, cx + mw, my - sz * 0.45);
+        c.quadraticCurveTo(cx, my + sz * 0.15, cx - mw, my - sz * 0.45); c.fill(); c.stroke();
+        c.fillStyle = '#f2dce0';
+        for (let i = -8; i <= 8; i++) {
+          const tx = cx + (i / 8) * (mw * 0.85);
+          c.fillRect(tx - 4, my - sz * 0.12, 7, sz * (0.18 + rng() * 0.18));
+        }
+      } else {
+        const stretch = dna.main === 'MANDELA' ? 1.55 : 0.92;
+        c.fillStyle = '#020000'; c.strokeStyle = '#8a0c1f'; c.lineWidth = 2.2;
+        c.beginPath(); c.moveTo(cx - sz * 1.1, h);
+        c.quadraticCurveTo(cx - sz * 0.8, cy + sz * 0.3, cx - sz * 0.22, cy + sz * 0.1);
+        c.lineTo(cx + sz * 0.22, cy + sz * 0.1);
+        c.quadraticCurveTo(cx + sz * 0.8, cy + sz * 0.3, cx + sz * 1.1, h); c.fill(); c.stroke();
+        if (dna.main === 'MANDELA') {
+          [-1, 1].forEach(d => {
+            c.strokeStyle = '#020000'; c.lineWidth = sz * 0.16;
+            c.beginPath(); c.moveTo(cx + d * sz * 0.65, cy + sz * 0.35);
+            c.quadraticCurveTo(cx + d * sz * 1.15, cy + sz * 1.2, cx + d * sz * 0.75, h); c.stroke();
+          });
+        }
+        paintGlow(c, cx, cy - sz * 0.45, sz * 0.62, sz * 0.78 * stretch, '#260308', '#050001', 0.96);
+      }
+
+      if (dread >= 3) {
+        c.strokeStyle = 'rgba(220, 185, 190, 0.45)'; c.lineWidth = 2.2;
+        for (let r = 0; r < 5; r++) {
+          const ry = cy + sz * (0.35 + r * 0.22);
+          c.beginPath(); c.arc(cx - sz * 0.26, ry, sz * 0.32, 0.2, 1.45); c.stroke();
+          c.beginPath(); c.arc(cx + sz * 0.26, ry, sz * 0.32, 1.69, 2.94); c.stroke();
+        }
+      }
+
+      const totalEyes = dna.main === 'SMILE' ? 2 : (dna.eyeCount + (dread >= 2 ? dread * 2 : 0));
+      for (let e = 0; e < totalEyes; e++) {
+        const ex = cx + (e < 2 ? (e === 0 ? -1 : 1) * sz * 0.26 : (rng() - 0.5) * sz * 1.3);
+        const ey = (cy - sz * 0.48) + (e < 2 ? (e === 1 ? dna.asym * 28 : 0) : (rng() - 0.3) * sz * 1.2);
+        const er = sz * (e < 2 ? 0.11 : (0.05 + rng() * 0.07));
+        paintGlow(c, ex, ey, er * 1.8, er * 1.5, '#020000', '#2b0309', 0.98);
+        paintGlow(c, ex, ey, er, er * 0.82, '#fff0f2', '#9e0b22', 0.98);
+        c.fillStyle = '#020000'; c.beginPath(); c.arc(ex + (rng() - 0.5) * 3, ey, er * 0.26, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
+    }
+    function applyPostFX(w, h, rng, dna) {
+      const rgbShift = parseInt(document.getElementById('sRgb').value, 10);
+      const glitchAmt = parseInt(document.getElementById('sGlitch').value, 10);
+      const warpAmt = parseInt(document.getElementById('sWarp').value, 10);
+      const trackAmt = parseInt(document.getElementById('sTrack').value, 10);
+      const crushAmt = parseInt(document.getElementById('sCrush').value, 10);
+      const scanAmt = parseInt(document.getElementById('sScan').value, 10);
+      const noiseAmt = parseInt(document.getElementById('sNoise').value, 10);
+      const vigAmt = parseInt(document.getElementById('sVig').value, 10);
+      const pal = document.getElementById('palSel').value;
+      const isPixel = document.getElementById('renderMode').value === 'PIXEL';
+      const customTitle = document.getElementById('tapeLabel').value.trim().toUpperCase();
+
+      if (isPixel) {
+        const lowW = Math.max(90, Math.floor(w * 0.18)), lowH = Math.max(90, Math.floor(h * 0.18));
+        const pCv = document.createElement('canvas'); pCv.width = lowW; pCv.height = lowH;
+        pCv.getContext('2d').drawImage(off, 0, 0, lowW, lowH);
+        octx.clearRect(0, 0, w, h); octx.imageSmoothingEnabled = false;
+        octx.drawImage(pCv, 0, 0, w, h); octx.imageSmoothingEnabled = true;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+      const phase = rng() * Math.PI * 2;
+      for (let y = 0; y < h; y += 2) {
+        const wave = warpAmt > 0 ? Math.sin(y * 0.045 + phase) * (warpAmt * 1.15) : 0;
+        ctx.drawImage(off, 0, y, w, 2, wave, y, w, 2);
+      }
+
+      if (glitchAmt > 0) {
+        for (let i = 0; i < Math.floor(glitchAmt * 0.65); i++) {
+          const sy = Math.floor(rng() * h), sh = Math.floor(3 + rng() * (h * 0.06));
+          const dx = Math.floor((rng() - 0.5) * glitchAmt * 3.8);
+          ctx.drawImage(cv, 0, sy, w, sh, dx, sy, w, sh);
+        }
+      }
+
+      if (trackAmt > 0) {
+        const ty = rng() * h, th = h * (0.05 + (trackAmt / 100) * 0.18);
+        ctx.drawImage(cv, 0, ty, w, th, (rng() - 0.5) * trackAmt * 0.8, ty, w, th);
+        ctx.fillStyle = `rgba(255, 190, 200, ${(trackAmt / 100) * 0.32})`;
+        ctx.fillRect(0, ty, w, th);
+        for (let k = 0; k < trackAmt * 2.5; k++) {
+          ctx.fillStyle = rng() > 0.4 ? '#fff' : '#ff2a4b';
+          ctx.fillRect(rng() * w, ty + rng() * th, 6 + rng() * 36, 2);
+        }
+      }
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data, copy = new Uint8ClampedArray(d);
+      const step = crushAmt > 0 ? Math.pow(2, crushAmt + 2) : 1;
+      for (let y = 0; y < h; y++) {
+        const scanDark = (scanAmt > 0 && y % 3 === 0) ? (1 - (scanAmt / 100) * 0.62) : 1;
+        for (let x = 0; x < w; x++) {
+          const idx = (y * w + x) * 4;
+          const rx = Math.min(w - 1, Math.max(0, x - rgbShift * 2));
+          const bx = Math.min(w - 1, Math.max(0, x + rgbShift * 2));
+          let r = copy[(y * w + rx) * 4], g = copy[idx + 1], b = copy[(y * w + bx) * 4 + 2];
+          if (noiseAmt > 0) { const n = (rng() - 0.5) * noiseAmt * 3.1; r += n; g += n; b += n; }
+          if (crushAmt > 0) { r = Math.floor(r / step) * step; g = Math.floor(g / step) * step; b = Math.floor(b / step) * step; }
+          r *= scanDark; g *= scanDark; b *= scanDark;
+          if (pal === 'cctv') { const l = (r * 0.35 + g * 0.55 + b * 0.1) * 1.15; d[idx] = d[idx + 1] = d[idx + 2] = l; }
+          else if (pal === 'night') { const l = r * 0.4 + g * 0.5 + b * 0.1; d[idx] = l * 0.1; d[idx + 1] = l * 1.5; d[idx + 2] = l * 0.18; }
+          else if (pal === 'sepia') { const l = r * 0.4 + g * 0.45 + b * 0.15; d[idx] = l * 1.35; d[idx + 1] = l * 0.85; d[idx + 2] = l * 0.45; }
+          else { d[idx] = Math.min(255, r * 1.25); d[idx + 1] = g * 0.65; d[idx + 2] = b * 0.72; }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+
+      if (vigAmt > 0) {
+        const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.15, w * 0.5, h * 0.5, Math.max(w, h) * 0.68);
+        vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(2, 0, 1, ${0.35 + (vigAmt / 100) * 0.65})`);
+        ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+      }
+      const fSize = Math.max(14, Math.floor(h * 0.032));
+      ctx.font = `bold ${fSize}px monospace`;
+      ctx.fillStyle = pal === 'night' ? 'rgba(130, 255, 150, 0.78)' : 'rgba(255, 75, 100, 0.82)';
+      ctx.fillText(`REC // ${dna.main} x ${dna.sub} // #${seed}`, 18, fSize + 14);
+      ctx.fillText('1996-10-31 03:33:19', 18, h - 18);
+      if (customTitle) {
+        const tSize = Math.max(22, Math.floor(h * 0.068));
+        ctx.font = `900 ${tSize}px 'Segoe UI', sans-serif`; ctx.textAlign = 'center';
+        ctx.shadowColor = '#ff2a4b'; ctx.shadowBlur = 18; ctx.fillStyle = '#ffffff';
+        ctx.fillText(customTitle, w * 0.5, h - tSize * 0.9); ctx.textAlign = 'left'; ctx.shadowBlur = 0;
+      }
+    }
+    function render() {
+      const [w, h] = document.getElementById('resSel').value.split('x').map(Number);
+      const dread = document.getElementById('goreToggle').checked ? parseInt(document.getElementById('goreSel').value, 10) : 0;
+      cv.width = w; cv.height = h; off.width = w; off.height = h;
+      const rng = mulberry32(seed), dna = generateDNA(rng);
+      if (userImg) {
+        octx.fillStyle = '#030001'; octx.fillRect(0, 0, w, h);
+        const s = Math.max(w / userImg.width, h / userImg.height);
+        octx.drawImage(userImg, (w - userImg.width * s) * 0.5, (h - userImg.height * s) * 0.5, userImg.width * s, userImg.height * s);
+      } else {
+        drawEnvironment(octx, w, h, rng, dna, dread);
+        drawEntity(octx, w, h, rng, dna, dread);
+      }
+      applyPostFX(w, h, rng, dna);
+      document.getElementById('dnaInfo').textContent = `DNA: ${dna.main} x ${dna.sub}${dna.subBass ? ' + SUB-BASS[5%]' : ''} | LVL ${dread}`;
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn, .panel').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active'); document.getElementById(btn.dataset.tab).classList.add('active');
+    }));
+    const vp = document.getElementById('vp');
+    let dragging = false, startX = 0, startY = 0;
+    vp.addEventListener('pointerdown', e => { dragging = true; startX = e.clientX - entityOffset.x; startY = e.clientY - entityOffset.y; });
+    window.addEventListener('pointermove', e => { if (!dragging) return; entityOffset.x = (e.clientX - startX) * 1.6; entityOffset.y = (e.clientY - startY) * 1.6; render(); });
+    window.addEventListener('pointerup', () => { dragging = false; });
+    document.getElementById('goreToggle').addEventListener('change', e => { document.getElementById('goreSel').style.display = e.target.checked ? 'block' : 'none'; render(); });
+    ['goreSel', 'univSel', 'poseSel', 'resSel', 'renderMode', 'palSel', 'tapeLabel'].forEach(id => document.getElementById(id).addEventListener('input', render));
+    document.getElementById('btnMutate').addEventListener('click', () => { seed = Math.floor(Math.random() * 999999); entityOffset = { x: 0, y: 0 }; render(); });
+    ['sRgb', 'sGlitch', 'sWarp', 'sTrack', 'sCrush', 'sScan', 'sNoise', 'sVig'].forEach(id => document.getElementById(id).addEventListener('input', e => { document.getElementById('v' + id.slice(1)).textContent = e.target.value; render(); }));
+    document.getElementById('imgIn').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+      r.onload = ev => { const img = new Image(); img.onload = () => { userImg = img; document.getElementById('btnClearImg').style.display = 'block'; render(); }; img.src = ev.target.result; };
+      r.readAsDataURL(f);
+    });
+    document.getElementById('btnClearImg').addEventListener('click', () => { userImg = null; document.getElementById('imgIn').value = ''; document.getElementById('btnClearImg').style.display = 'none'; render(); });
+    document.getElementById('btnResetFx').addEventListener('click', () => {
+      const def = { sRgb: 14, sGlitch: 18, sWarp: 10, sTrack: 25, sCrush: 0, sScan: 60, sNoise: 30, sVig: 65 };
+      Object.entries(def).forEach(([k, v]) => { document.getElementById(k).value = v; document.getElementById('v' + k.slice(1)).textContent = v; }); render();
+    });
+    document.getElementById('btnExport').addEventListener('click', () => { const a = document.createElement('a'); a.download = `CRIMSON_GLITCH_${seed}.png`; a.href = cv.toDataURL('image/png'); a.click(); });
+    render();
+  </script>
+</body>
+</html>
