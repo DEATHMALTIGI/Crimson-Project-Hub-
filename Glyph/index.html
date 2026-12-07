@@ -97,11 +97,6 @@
     text-align: center; font-size: 0.62rem; color: var(--text-muted);
     line-height: 1.3; margin-top: 2px;
   }
-  #ghostStage {
-    position: absolute; right: 18px; bottom: 18px;
-    width: 4px; height: 4px; opacity: 0.05;
-    pointer-events: none; overflow: hidden;
-  }
 </style>
 </head>
 <body>
@@ -172,7 +167,6 @@
       CRIMSON HUB © DEATHMALTIGI — Source-Available.<br>
       Processamento 100% local no navegador; nenhum arquivo é enviado.
     </p>
-    <div id="ghostStage"></div>
   </main>
   <canvas id="workCanvas" style="display:none;"></canvas>
 <script>
@@ -191,10 +185,10 @@
   const mainActionBtn = document.getElementById('mainActionBtn');
   const gifPlayBtn = document.getElementById('gifPlayBtn');
   const animExportBtn = document.getElementById('animExportBtn');
-  const ghostStage = document.getElementById('ghostStage');
   const canvas = document.getElementById('workCanvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  let loadedImg = null, loadedVideo = null, isAnimatedFile = false, gifTimer = null, gifPlaying = false;
+  let loadedImg = null, loadedVideo = null, isAnimatedFile = false;
+  let gifTimer = null, gifPlaying = false, gifFrameImgs = [], gifCurIdx = 0;
 
   const ASCII_CHARS = " .:-=+*#%@";
   const ANSI_CHARS = " ░▒▓█";
@@ -249,20 +243,20 @@
     asciiInner.textContent = out;
     const boxW = outputScreen.clientWidth - 12;
     const boxH = outputScreen.clientHeight - 12;
-    const innerW = asciiInner.offsetWidth || 1;
-    const innerH = asciiInner.offsetHeight || 1;
-    const scale = Math.min(boxW / innerW, boxH / innerH);
+    const scale = Math.min(boxW / (asciiInner.offsetWidth || 1), boxH / (asciiInner.offsetHeight || 1));
     asciiInner.style.transform = `scale(${scale.toFixed(4)})`;
   }
-
   function stepAnimation() {
     if (!gifPlaying) return;
-    if (loadedVideo && loadedVideo.readyState >= 2) {
+    if (gifFrameImgs.length > 0) {
+      const f = gifFrameImgs[gifCurIdx % gifFrameImgs.length];
+      if (f.img.complete) renderSource(f.img, f.img.naturalWidth, f.img.naturalHeight);
+      gifCurIdx = (gifCurIdx + 1) % gifFrameImgs.length;
+      gifTimer = setTimeout(stepAnimation, f.delay);
+    } else if (loadedVideo && loadedVideo.readyState >= 2) {
       renderSource(loadedVideo, loadedVideo.videoWidth, loadedVideo.videoHeight);
-    } else if (loadedImg && loadedImg.complete) {
-      renderSource(loadedImg, loadedImg.naturalWidth, loadedImg.naturalHeight);
+      gifTimer = setTimeout(stepAnimation, 65);
     }
-    gifTimer = setTimeout(stepAnimation, 65);
   }
 
   function processImage() {
@@ -274,15 +268,51 @@
       if (gifPlaying) {
         if (loadedVideo) loadedVideo.play();
         stepAnimation();
-      } else {
-        if (loadedVideo) renderSource(loadedVideo, loadedVideo.videoWidth, loadedVideo.videoHeight);
-        else if (loadedImg) renderSource(loadedImg, loadedImg.naturalWidth, loadedImg.naturalHeight);
+      } else if (gifFrameImgs.length > 0) {
+        const cur = gifFrameImgs[gifCurIdx % gifFrameImgs.length];
+        renderSource(cur.img, cur.img.naturalWidth, cur.img.naturalHeight);
+      } else if (loadedVideo) {
+        renderSource(loadedVideo, loadedVideo.videoWidth, loadedVideo.videoHeight);
       }
     } else {
       gifPlayBtn.style.display = 'none';
       animExportBtn.style.display = 'none';
       if (loadedImg) renderSource(loadedImg, loadedImg.naturalWidth, loadedImg.naturalHeight);
     }
+  }
+
+  function splitGifFrames(bytes) {
+    const frames = [];
+    if (bytes[0] !== 0x47 || bytes[1] !== 0x49 || bytes[2] !== 0x46) return frames;
+    let p = 10, gct = (bytes[p] & 0x80) ? 3 * (1 << ((bytes[p] & 7) + 1)) : 0;
+    const head = bytes.slice(0, 13 + gct);
+    p = 13 + gct;
+    let extStart = -1, delay = 80, disposal = 0;
+    while (p < bytes.length && bytes[p] !== 0x3B) {
+      if (bytes[p] === 0x21) {
+        if (extStart < 0) extStart = p;
+        const label = bytes[p + 1]; p += 2;
+        if (label === 0xF9 && bytes[p] === 4) {
+          disposal = (bytes[p + 1] >> 2) & 7;
+          delay = Math.max(40, ((bytes[p + 3] << 8) | bytes[p + 2]) * 10);
+        }
+        while (bytes[p] > 0) p += bytes[p] + 1;
+        p++;
+      } else if (bytes[p] === 0x2C) {
+        const start = extStart >= 0 ? extStart : p;
+        const lct = (bytes[p + 9] & 0x80) ? 3 * (1 << ((bytes[p + 9] & 7) + 1)) : 0;
+        p += 10 + lct + 1;
+        while (bytes[p] > 0) p += bytes[p] + 1;
+        p++;
+        const slice = bytes.slice(start, p);
+        const single = new Uint8Array(head.length + slice.length + 1);
+        single.set(head, 0); single.set(slice, head.length); single[single.length - 1] = 0x3B;
+        frames.push({ url: URL.createObjectURL(new Blob([single], { type: 'image/gif' })), delay, disposal });
+        extStart = -1; delay = 80; disposal = 0;
+        if (frames.length >= 100) break;
+      } else { p++; }
+    }
+    return frames;
   }
   function processText() {
     stopGifLoop(); gifPlaying = false;
@@ -318,7 +348,7 @@
     mainActionBtn.textContent = isText ? 'REGENERAR GLITCH' : 'CARREGAR IMAGEM / GIF';
     asciiInner.style.color = colorSelect.value;
     if (isText) processText();
-    else if (loadedImg || loadedVideo) processImage();
+    else if (loadedImg || loadedVideo || gifFrameImgs.length > 0) processImage();
     else { asciiInner.classList.add('text-mode'); asciiInner.textContent = "CARREGUE UMA IMAGEM OU GIF ABAIXO"; }
   }
 
@@ -335,38 +365,46 @@
 
   imgInput.addEventListener('change', async e => {
     const file = e.target.files[0]; if (!file) return;
-    stopGifLoop(); gifPlaying = false; loadedImg = null; loadedVideo = null; isAnimatedFile = false;
-    ghostStage.innerHTML = "";
-    asciiInner.classList.add('text-mode');
-    asciiInner.textContent = "CARREGANDO...";
+    stopGifLoop(); gifPlaying = false; loadedImg = null; loadedVideo = null;
+    isAnimatedFile = false; gifFrameImgs = []; gifCurIdx = 0;
+    asciiInner.classList.add('text-mode'); asciiInner.textContent = "DECODIFICANDO...";
 
     const buf = await file.arrayBuffer();
-    const sig = String.fromCharCode(...new Uint8Array(buf.slice(0, 12)));
-    let realMime = file.type || 'image/gif';
-    if (sig.startsWith('GIF8')) realMime = 'image/gif';
-    else if (sig.startsWith('RIFF') && sig.includes('WEBP')) realMime = 'image/webp';
-    else if (sig.includes('ftyp')) realMime = 'video/mp4';
+    const bytes = new Uint8Array(buf);
+    const sig = String.fromCharCode(...bytes.slice(0, 12));
 
-    const blobUrl = URL.createObjectURL(new Blob([buf], { type: realMime }));
+    if (sig.startsWith('GIF8')) {
+      const rawFrames = splitGifFrames(bytes);
+      if (rawFrames.length > 1) {
+        const comp = document.createElement('canvas');
+        const cCtx = comp.getContext('2d');
+        for (let i = 0; i < rawFrames.length; i++) {
+          const im = new Image(); im.src = rawFrames[i].url;
+          await im.decode().catch(() => {});
+          if (i === 0) { comp.width = im.naturalWidth; comp.height = im.naturalHeight; }
+          else if (rawFrames[i - 1].disposal === 2) cCtx.clearRect(0, 0, comp.width, comp.height);
+          cCtx.drawImage(im, 0, 0);
+          const snap = new Image(); snap.src = comp.toDataURL();
+          await snap.decode().catch(() => {});
+          gifFrameImgs.push({ img: snap, delay: rawFrames[i].delay });
+        }
+        loadedImg = gifFrameImgs[0].img; isAnimatedFile = true; gifPlaying = true;
+        processImage(); return;
+      }
+    }
 
-    if (realMime.startsWith('video/')) {
+    if (sig.includes('ftyp')) {
       const vid = document.createElement('video');
-      vid.src = blobUrl; vid.muted = true; vid.loop = true; vid.playsInline = true;
-      ghostStage.appendChild(vid);
+      vid.src = URL.createObjectURL(new Blob([buf], { type: 'video/mp4' }));
+      vid.muted = true; vid.loop = true; vid.playsInline = true;
       vid.onloadeddata = () => { loadedVideo = vid; isAnimatedFile = true; gifPlaying = true; processImage(); };
       return;
     }
 
-    const img = document.createElement('img');
-    img.onload = () => {
-      loadedImg = img;
-      isAnimatedFile = (realMime === 'image/gif' || realMime === 'image/webp' || file.name.toLowerCase().endsWith('.gif'));
-      gifPlaying = isAnimatedFile;
-      processImage();
-    };
+    const img = new Image();
+    img.onload = () => { loadedImg = img; processImage(); };
     img.onerror = () => { asciiInner.textContent = "FORMATO NÃO SUPORTADO"; };
-    img.src = blobUrl;
-    ghostStage.appendChild(img);
+    img.src = URL.createObjectURL(file);
   });
   document.getElementById('copyBtn').addEventListener('click', () => {
     navigator.clipboard.writeText(asciiInner.textContent);
@@ -392,8 +430,8 @@
 
   animExportBtn.addEventListener('click', async () => {
     if (!isAnimatedFile) return;
+    stopGifLoop(); gifPlaying = false;
     animExportBtn.textContent = "GRAVANDO LOOP..."; animExportBtn.disabled = true;
-    gifPlaying = true; stepAnimation();
 
     const lines = asciiInner.textContent.split('\n');
     const fSize = 14;
@@ -402,7 +440,7 @@
     recCanvas.width = Math.max(400, Math.max(...lines.map(l => l.length)) * (fSize * 0.60) + 40);
     recCanvas.height = Math.max(200, lines.length * fSize + 40);
 
-    const stream = recCanvas.captureStream(16);
+    const stream = recCanvas.captureStream(18);
     const mime = MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : 'video/mp4';
     const ext = mime.includes('mp4') ? 'mp4' : 'webm';
     const recorder = new MediaRecorder(stream, { mimeType: mime });
@@ -414,15 +452,24 @@
       a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
       a.click();
       animExportBtn.textContent = "🎬 EXPORTAR ANIMAÇÃO ASCII"; animExportBtn.disabled = false;
+      gifPlaying = true; processImage();
     };
 
     recorder.start();
-    for (let i = 0; i < 45; i++) {
+    const total = gifFrameImgs.length > 0 ? gifFrameImgs.length : 45;
+    for (let i = 0; i < total; i++) {
+      if (gifFrameImgs.length > 0) {
+        renderSource(gifFrameImgs[i].img, gifFrameImgs[i].img.naturalWidth, gifFrameImgs[i].img.naturalHeight);
+      } else if (loadedVideo) {
+        loadedVideo.currentTime = (i / total) * (loadedVideo.duration || 2);
+        await new Promise(r => setTimeout(r, 60));
+        renderSource(loadedVideo, loadedVideo.videoWidth, loadedVideo.videoHeight);
+      }
       rCtx.fillStyle = "#080001"; rCtx.fillRect(0, 0, recCanvas.width, recCanvas.height);
       rCtx.fillStyle = colorSelect.value;
       rCtx.font = `bold ${fSize}px monospace`;
       asciiInner.textContent.split('\n').forEach((ln, idx) => rCtx.fillText(ln, 20, 28 + idx * fSize));
-      await new Promise(r => setTimeout(r, 65));
+      await new Promise(r => setTimeout(r, gifFrameImgs.length > 0 ? gifFrameImgs[i].delay : 60));
     }
     recorder.stop();
   });
