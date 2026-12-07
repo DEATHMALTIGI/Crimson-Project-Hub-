@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CRIMSON GLYPH</title>
+<style>
+  :root {
+    --bg-core: #4a050e;
+    --bg-edge: #080001;
+    --card-bg: rgba(13, 2, 4, 0.94);
+    --neon-border: #d91432;
+    --neon-glow: #ff2a4b;
+    --btn-red: #b80b25;
+    --btn-shadow: #630312;
+    --label-pink: #ff6b81;
+    --text-muted: #9e7b80;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    height: 100dvh; width: 100vw; overflow: hidden;
+    background: radial-gradient(circle at center, var(--bg-core) 0%, var(--bg-edge) 100%);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #fff; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .top-bar {
+    width: 100%; max-width: 440px; display: flex;
+    justify-content: flex-end; gap: 8px; margin-bottom: 10px;
+  }
+  .nav-pill {
+    background: rgba(110, 8, 23, 0.65); border: 1.5px solid var(--neon-border);
+    color: #fff; padding: 7px 16px; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 800; letter-spacing: 1px;
+    text-decoration: none; text-transform: uppercase;
+    box-shadow: 0 0 12px rgba(217, 20, 50, 0.35);
+  }
+  .crimson-card {
+    width: 100%; max-width: 440px; max-height: 90dvh;
+    background: var(--card-bg); border: 2px solid var(--neon-border);
+    border-radius: 22px; padding: 16px 18px;
+    box-shadow: 0 0 35px rgba(217, 20, 50, 0.28);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .card-header { text-align: center; }
+  .card-header h1 {
+    font-size: 1.6rem; font-weight: 900; letter-spacing: 2px;
+    color: #ff2e4d; text-shadow: 0 0 14px rgba(255, 46, 77, 0.65);
+  }
+  .card-header p {
+    font-size: 0.66rem; letter-spacing: 2.5px; color: #d6b8bc;
+    margin-top: 2px; text-transform: uppercase;
+  }
+  .field-label {
+    font-size: 0.66rem; font-weight: 800; letter-spacing: 1.5px;
+    color: var(--label-pink); text-transform: uppercase; margin-bottom: 3px;
+    display: block;
+  }
+  select, input[type="text"], input[type="range"] {
+    width: 100%; background: #090102; color: #fff;
+    border: 1.5px solid var(--neon-border); border-radius: 12px;
+    padding: 8px 11px; font-size: 0.85rem; outline: none;
+  }
+  input[type="range"] { padding: 3px; accent-color: var(--neon-glow); cursor: pointer; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ascii-screen {
+    width: 100%; height: 158px; background: #050001;
+    border: 1.5px solid #590a16; border-radius: 12px;
+    padding: 8px; overflow: auto; font-family: 'Courier New', monospace;
+    font-size: 6px; line-height: 6px; color: #ff2a4b;
+    white-space: pre; text-align: center;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ascii-screen.text-mode {
+    font-size: 1.05rem; line-height: 1.4; white-space: pre-wrap;
+    word-break: break-word; font-family: inherit;
+  }
+  .btn-primary {
+    width: 100%; background: var(--btn-red); color: #fff;
+    border: none; border-radius: 12px; padding: 10px;
+    font-size: 0.82rem; font-weight: 800; letter-spacing: 1.5px;
+    text-transform: uppercase; cursor: pointer;
+    box-shadow: 0 5px 0 var(--btn-shadow); transition: transform 0.1s;
+  }
+  .btn-primary:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--btn-shadow); }
+  .btn-secondary {
+    background: #1c0307; border: 1.5px solid var(--neon-border);
+    box-shadow: 0 4px 0 #3d040d; padding: 8px; font-size: 0.72rem;
+  }
+  .footer-note {
+    text-align: center; font-size: 0.62rem; color: var(--text-muted);
+    line-height: 1.3; margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="../index.html" class="nav-pill">◀ HUB</a>
+    <a href="../beat/index.html" class="nav-pill">BEATMAKER</a>
+  </div>
+
+  <main class="crimson-card">
+    <div class="card-header">
+      <h1>CRIMSON GLYPH</h1>
+      <p>ASCII, GIF &amp; GLITCH ENGINE</p>
+    </div>
+
+    <div>
+      <label class="field-label" for="modeSelect">SELECIONE O MODO</label>
+      <select id="modeSelect">
+        <option value="braille">Imagem/GIF → Braille Ultra-HD (2x4)</option>
+        <option value="ascii">Imagem/GIF → ASCII Clássico</option>
+        <option value="ansi">Imagem/GIF → Blocos ANSI Sólidos</option>
+        <option value="zalgo">Texto → Zalgo / Analog Horror</option>
+        <option value="runic">Texto → Rúnico / Arcano</option>
+        <option value="gothic">Texto → Gótico Sombrio</option>
+      </select>
+    </div>
+
+    <div id="imgControls">
+      <div class="row-2">
+        <div>
+          <label class="field-label" for="resRange">DENSIDADE (<span id="resVal">56</span>)</label>
+          <input type="range" id="resRange" min="24" max="96" value="56">
+        </div>
+        <div>
+          <label class="field-label" for="lumRange">BRILHO (<span id="lumVal">110</span>)</label>
+          <input type="range" id="lumRange" min="30" max="210" value="110">
+        </div>
+      </div>
+      <div style="margin-top:6px;">
+        <label class="field-label" for="colorSelect">COR DO VISOR</label>
+        <select id="colorSelect">
+          <option value="#ff2a4b">Carmesim Neon</option>
+          <option value="#ffffff">Branco Puro</option>
+          <option value="#00ff66">Terminal Verde</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="txtControls" style="display:none;">
+      <label class="field-label" for="txtInput">DIGITE O TEXTO</label>
+      <input type="text" id="txtInput" placeholder="Ex: DEATHWEGA — CRIMSON" value="DEATHWEGA">
+    </div>
+
+    <div class="ascii-screen" id="outputScreen">CARREGUE UMA IMAGEM OU GIF ABAIXO</div>
+
+    <input type="file" id="imgInput" accept="image/*,video/mp4,video/webm" style="display:none;">
+    <button class="btn-primary" id="mainActionBtn">CARREGAR IMAGEM / GIF</button>
+    <button class="btn-primary btn-secondary" id="gifPlayBtn" style="display:none;">⏸ PAUSAR GIF (LOOP)</button>
+
+    <div class="row-2">
+      <button class="btn-primary btn-secondary" id="copyBtn">COPIAR TEXTO</button>
+      <button class="btn-primary btn-secondary" id="pngBtn">BAIXAR PNG</button>
+    </div>
+    <button class="btn-primary btn-secondary" id="animExportBtn" style="display:none;">🎬 EXPORTAR ANIMAÇÃO ASCII</button>
+
+    <p class="footer-note">
+      CRIMSON HUB © DEATHMALTIGI — Source-Available.<br>
+      Processamento 100% local no navegador; nenhum arquivo é enviado.
+    </p>
+  </main>
+  <canvas id="workCanvas" style="display:none;"></canvas>
+<script>
+  const modeSelect = document.getElementById('modeSelect');
+  const imgControls = document.getElementById('imgControls');
+  const txtControls = document.getElementById('txtControls');
+  const resRange = document.getElementById('resRange');
+  const resVal = document.getElementById('resVal');
+  const lumRange = document.getElementById('lumRange');
+  const lumVal = document.getElementById('lumVal');
+  const colorSelect = document.getElementById('colorSelect');
+  const txtInput = document.getElementById('txtInput');
+  const outputScreen = document.getElementById('outputScreen');
+  const imgInput = document.getElementById('imgInput');
+  const mainActionBtn = document.getElementById('mainActionBtn');
+  const gifPlayBtn = document.getElementById('gifPlayBtn');
+  const animExportBtn = document.getElementById('animExportBtn');
+  const canvas = document.getElementById('workCanvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  let loadedImg = null, loadedVideo = null, gifFrames = [], gifTimer = null, gifIndex = 0, gifPlaying = false;
+
+  const ASCII_CHARS = " .:-=+*#%@";
+  const ANSI_CHARS = " ░▒▓█";
+
+  function stopGifLoop() {
+    if (gifTimer) { clearTimeout(gifTimer); gifTimer = null; }
+    if (loadedVideo) loadedVideo.pause();
+  }
+
+  function renderSource(source, srcW, srcH) {
+    const cols = parseInt(resRange.value, 10);
+    const threshold = parseInt(lumRange.value, 10);
+    const mode = modeSelect.value;
+    const isBraille = mode === 'braille';
+    const w = isBraille ? cols * 2 : cols;
+    const h = Math.max(4, Math.round(w * (srcH / srcW) * (isBraille ? 1 : 0.52)));
+    canvas.width = w; canvas.height = h;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(source, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h).data;
+    let out = "";
+
+    if (isBraille) {
+      const map = [[0,0,1],[1,0,2],[2,0,4],[0,1,8],[1,1,16],[2,1,32],[3,0,64],[3,1,128]];
+      for (let y = 0; y < h - 3; y += 4) {
+        for (let x = 0; x < w - 1; x += 2) {
+          let code = 0x2800;
+          for (const [dy, dx, bit] of map) {
+            const idx = ((y + dy) * w + (x + dx)) * 4;
+            const lum = 0.299 * data[idx] + 0.587 * data[idx+1] + 0.114 * data[idx+2];
+            if (lum > threshold) code |= bit;
+          }
+          out += String.fromCharCode(code);
+        }
+        out += "\n";
+      }
+    } else {
+      const ramp = mode === 'ansi' ? ANSI_CHARS : ASCII_CHARS;
+      const bias = (110 - threshold) * 0.8;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const idx = (y * w + x) * 4;
+          const lum = Math.max(0, Math.min(255, (0.299 * data[idx] + 0.587 * data[idx+1] + 0.114 * data[idx+2]) + bias));
+          out += ramp[Math.min(ramp.length - 1, Math.floor((lum / 256) * ramp.length))];
+        }
+        out += "\n";
+      }
+    }
+    outputScreen.classList.remove('text-mode');
+    outputScreen.style.fontSize = Math.max(3.5, Math.min(8, Math.floor(330 / cols))) + "px";
+    outputScreen.style.lineHeight = outputScreen.style.fontSize;
+    outputScreen.textContent = out;
+  }
+  function stepAnimation() {
+    if (!gifPlaying) return;
+    if (gifFrames.length > 0) {
+      const item = gifFrames[gifIndex % gifFrames.length];
+      renderSource(item.canvas, item.canvas.width, item.canvas.height);
+      gifIndex = (gifIndex + 1) % gifFrames.length;
+      gifTimer = setTimeout(stepAnimation, item.delay);
+    } else if (loadedVideo && loadedVideo.readyState >= 2) {
+      renderSource(loadedVideo, loadedVideo.videoWidth, loadedVideo.videoHeight);
+      gifTimer = setTimeout(stepAnimation, 55);
+    }
+  }
+
+  function processImage() {
+    stopGifLoop();
+    const isAnim = gifFrames.length > 0 || loadedVideo !== null;
+    if (isAnim) {
+      gifPlayBtn.style.display = 'block';
+      animExportBtn.style.display = 'block';
+      gifPlayBtn.textContent = gifPlaying ? '⏸ PAUSAR GIF (LOOP)' : '▶ PLAY GIF (LOOP)';
+      if (gifPlaying) {
+        if (loadedVideo) loadedVideo.play();
+        stepAnimation();
+      } else if (gifFrames.length > 0) {
+        const cur = gifFrames[gifIndex % gifFrames.length];
+        renderSource(cur.canvas, cur.canvas.width, cur.canvas.height);
+      } else if (loadedVideo) {
+        renderSource(loadedVideo, loadedVideo.videoWidth, loadedVideo.videoHeight);
+      }
+    } else {
+      gifPlayBtn.style.display = 'none';
+      animExportBtn.style.display = 'none';
+      if (loadedImg) renderSource(loadedImg, loadedImg.width, loadedImg.height);
+    }
+  }
+
+  function processText() {
+    stopGifLoop(); gifPlaying = false;
+    gifPlayBtn.style.display = 'none'; animExportBtn.style.display = 'none';
+    const raw = txtInput.value || "DEATHWEGA";
+    const mode = modeSelect.value;
+    const base = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    const runic = "ᚨᛒᚲᛞᛖᚠᚷᚺᛁᛃᚴᛚᛗᚾᛟᛈᚦᚱᛋᛏᚢᚡᚹᛪᛜᛉᚨᛒᚲᛞᛖᚠᚷᚺᛁᛃᚴᛚᛗᚾᛟᛈᚦᚱᛋᛏᚢᚡᚹᛪᛜᛉ";
+    const gothic = ["𝔄","𝔅","ℭ","𝔇","𝔈","𝔉","𝔊","ℌ","ℑ","𝔍","𝔎","𝔏","𝔐","𝔑","𝔒","𝔓","𝔔","ℜ","𝔖","𝔗","𝔘","𝔙","𝔚","𝔛","𝔜","ℨ","𝔞","𝔟","𝔠","𝔡","𝔢","𝔣","𝔤","𝔥","𝔦","𝔧","𝔨","𝔩","𝔪","𝔫","𝔬","𝔭","𝔮","𝔯","𝔰","𝔱","𝔲","𝔳","𝔴","𝔵","𝔶","𝔷"];
+    const marks = ["\u030d","\u030e","\u0304","\u0305","\u033f","\u0311","\u0306","\u0310","\u0352","\u033c","\u034e","\u0316","\u0317","\u0318","\u0319"];
+
+    let res = "";
+    for (const ch of raw) {
+      const i = base.indexOf(ch);
+      if (mode === 'runic') res += i >= 0 ? runic[i] : ch;
+      else if (mode === 'gothic') res += i >= 0 ? gothic[i] : ch;
+      else {
+        res += ch;
+        if (ch !== " ") {
+          for (let k = 0; k < 4; k++) res += marks[Math.floor(Math.random() * marks.length)];
+        }
+      }
+    }
+    outputScreen.classList.add('text-mode');
+    outputScreen.style.fontSize = "1.1rem"; outputScreen.style.lineHeight = "1.45";
+    outputScreen.textContent = res;
+  }
+  function updateUI() {
+    const isText = ['zalgo', 'runic', 'gothic'].includes(modeSelect.value);
+    imgControls.style.display = isText ? 'none' : 'block';
+    txtControls.style.display = isText ? 'block' : 'none';
+    mainActionBtn.textContent = isText ? 'REGENERAR GLITCH' : 'CARREGAR IMAGEM / GIF';
+    outputScreen.style.color = colorSelect.value;
+    if (isText) processText();
+    else if (loadedImg || loadedVideo || gifFrames.length > 0) processImage();
+    else { outputScreen.classList.remove('text-mode'); outputScreen.textContent = "CARREGUE UMA IMAGEM OU GIF ABAIXO"; }
+  }
+
+  gifPlayBtn.addEventListener('click', () => { gifPlaying = !gifPlaying; processImage(); });
+  modeSelect.addEventListener('change', updateUI);
+  colorSelect.addEventListener('change', updateUI);
+  resRange.addEventListener('input', () => { resVal.textContent = resRange.value; if (!gifPlaying) processImage(); });
+  lumRange.addEventListener('input', () => { lumVal.textContent = lumRange.value; if (!gifPlaying) processImage(); });
+  txtInput.addEventListener('input', processText);
+  mainActionBtn.addEventListener('click', () => {
+    if (['zalgo', 'runic', 'gothic'].includes(modeSelect.value)) processText();
+    else imgInput.click();
+  });
+
+  imgInput.addEventListener('change', async e => {
+    const file = e.target.files[0]; if (!file) return;
+    stopGifLoop(); gifFrames = []; gifIndex = 0; gifPlaying = false; loadedImg = null; loadedVideo = null;
+    outputScreen.textContent = "ANALISANDO ARQUIVO...";
+
+    const buf = await file.arrayBuffer();
+    const sig = String.fromCharCode(...new Uint8Array(buf.slice(0, 12)));
+    let realMime = file.type || 'image/gif';
+    if (sig.startsWith('GIF8')) realMime = 'image/gif';
+    else if (sig.startsWith('RIFF') && sig.includes('WEBP')) realMime = 'image/webp';
+    else if (sig.includes('ftyp')) realMime = 'video/mp4';
+
+    if (realMime.startsWith('video/')) {
+      const vid = document.createElement('video');
+      vid.src = URL.createObjectURL(new Blob([buf], { type: realMime }));
+      vid.muted = true; vid.loop = true; vid.playsInline = true;
+      vid.onloadeddata = () => { loadedVideo = vid; gifPlaying = true; processImage(); };
+      return;
+    }
+
+    if ('ImageDecoder' in window && realMime.startsWith('image/')) {
+      try {
+        const decoder = new ImageDecoder({ data: buf, type: realMime });
+        await decoder.tracks.ready;
+        const count = Math.min(decoder.tracks.selectedTrack.frameCount, 120);
+        if (count > 1) {
+          const comp = document.createElement('canvas');
+          const cCtx = comp.getContext('2d');
+          for (let i = 0; i < count; i++) {
+            const { image } = await decoder.decode({ frameIndex: i });
+            if (i === 0) { comp.width = image.displayWidth; comp.height = image.displayHeight; }
+            cCtx.drawImage(image, 0, 0);
+            const snap = document.createElement('canvas');
+            snap.width = comp.width; snap.height = comp.height;
+            snap.getContext('2d').drawImage(comp, 0, 0);
+            const delay = Math.max(40, Math.round((image.duration || 80000) / 1000));
+            gifFrames.push({ canvas: snap, delay });
+            image.close();
+          }
+          gifPlaying = true;
+          processImage();
+          return;
+        }
+      } catch (err) { gifFrames = []; }
+    }
+
+    const img = new Image();
+    img.onload = () => { loadedImg = img; processImage(); };
+    img.onerror = () => { outputScreen.textContent = "FORMATO NÃO SUPORTADO"; };
+    img.src = URL.createObjectURL(new Blob([buf], { type: realMime }));
+  });
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(outputScreen.textContent);
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = "COPIADO!"; setTimeout(() => btn.textContent = "COPIAR TEXTO", 1400);
+  });
+
+  document.getElementById('pngBtn').addEventListener('click', () => {
+    const lines = outputScreen.textContent.split('\n');
+    const outCanvas = document.createElement('canvas');
+    const oCtx = outCanvas.getContext('2d');
+    const fSize = 16;
+    outCanvas.width = Math.max(400, Math.max(...lines.map(l => l.length)) * (fSize * 0.65) + 40);
+    outCanvas.height = Math.max(200, lines.length * (fSize * 1.1) + 40);
+    oCtx.fillStyle = "#080001"; oCtx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+    oCtx.fillStyle = colorSelect.value;
+    oCtx.font = `bold ${fSize}px "Courier New", monospace`;
+    lines.forEach((line, idx) => oCtx.fillText(line, 20, 30 + idx * (fSize * 1.05)));
+    const a = document.createElement('a');
+    a.download = `crimson-glyph-${Date.now()}.png`;
+    a.href = outCanvas.toDataURL('image/png'); a.click();
+  });
+
+  animExportBtn.addEventListener('click', async () => {
+    if (gifFrames.length === 0 && !loadedVideo) return;
+    stopGifLoop(); gifPlaying = false;
+    animExportBtn.textContent = "GRAVANDO FRAMES..."; animExportBtn.disabled = true;
+
+    const lines = outputScreen.textContent.split('\n');
+    const fSize = 14;
+    const recCanvas = document.createElement('canvas');
+    const rCtx = recCanvas.getContext('2d');
+    recCanvas.width = Math.max(400, Math.max(...lines.map(l => l.length)) * (fSize * 0.65) + 40);
+    recCanvas.height = Math.max(200, lines.length * (fSize * 1.1) + 40);
+
+    const stream = recCanvas.captureStream(20);
+    const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+    recorder.onstop = () => {
+      const a = document.createElement('a');
+      a.download = `crimson-glyph-anim-${Date.now()}.webm`;
+      a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+      a.click();
+      animExportBtn.textContent = "🎬 EXPORTAR ANIMAÇÃO ASCII"; animExportBtn.disabled = false;
+      gifPlaying = true; processImage();
+    };
+
+    recorder.start();
+    const total = gifFrames.length > 0 ? gifFrames.length : 45;
+    for (let i = 0; i < total; i++) {
+      if (gifFrames.length > 0) {
+        renderSource(gifFrames[i].canvas, gifFrames[i].canvas.width, gifFrames[i].canvas.height);
+      } else if (loadedVideo) {
+        loadedVideo.currentTime = (i / total) * (loadedVideo.duration || 2);
+        await new Promise(r => setTimeout(r, 60));
+        renderSource(loadedVideo, loadedVideo.videoWidth, loadedVideo.videoHeight);
+      }
+      rCtx.fillStyle = "#080001"; rCtx.fillRect(0, 0, recCanvas.width, recCanvas.height);
+      rCtx.fillStyle = colorSelect.value;
+      rCtx.font = `bold ${fSize}px "Courier New", monospace`;
+      outputScreen.textContent.split('\n').forEach((ln, idx) => rCtx.fillText(ln, 20, 28 + idx * (fSize * 1.05)));
+      await new Promise(r => setTimeout(r, gifFrames.length > 0 ? gifFrames[i].delay : 55));
+    }
+    recorder.stop();
+  });
+</script>
+</body>
+</html>
