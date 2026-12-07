@@ -29,16 +29,20 @@ Player de vídeo local (`.mp4`, `.webm`, `.mov`, `.mkv`) imune ao bug de tela pr
 * **6 modos visuais:** VHS 1998, TV CRT, CCTV, Night Vision, Cinema Noir e Limpo.
 * Controle de velocidade, proporções (`FIT`, `FILL`, `16:9`, `4:3`) e efeito `GLITCH` em tempo real.(https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/theatre/)
 
-### 5. 🎹 CRIMSON BEATMAKER (`beat/index.html`)
+### 5. 🎹 CRIMSON BEATMAKER (`Beatmaker/index.html`)
 Estúdio musical procedural e matemático **100% offline** via Web Audio API:
 * **8 estilos:** Osu Rhythm / J-Core, Geometry Dash, Dubstep, Cyberpunk / Darksynth, Videogame 16-Bit, FNF Lead, Lo-Fi Chill e Rock / Reggaeton Dembow (+ Música com Referência Local).
 * Estrutura dinâmica em 5 fases (`INTRO`, `CONSTRUÇÃO`, `PRÉ-DROP`, `DROP`, `FINAL`), duração livre (`00:10` a `60:00`), BPM ajustável (`50` a `195`) e exportação MP3 `44.1kHz` com Tags ID3v2.3 via `lamejs`.(https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/Beatmaker/)
 
-### 6. 🔡 CRIMSON GLYPH (`font/index.html`)
+### 6. 🔡 CRIMSON GLYPH (`glyph/index.html`)
 Conversor visual de arte textual e gerador de tipografia sombria/glitch:
 * Converte imagens locais, GIFs animados (com leitura real de bytes e loop contínuo) e vídeos curtos para **Braille Ultra-HD (2x4)**, **ASCII Clássico** e **Blocos ANSI Sólidos**.
 * Controles em tempo real de densidade, brilho e paleta neon, além de gerador de texto **Zalgo / Analog Horror**, **Rúnico** e **Gótico**.
-* Exportação rápida para área de transferência, imagem **PNG** e gravação de animação ASCII em **`.webm`**.(https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/Glyph)
+* Exportação rápida para área de transferência, imagem **PNG** e gravação de animação ASCII em **`.webm`** : (https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/Glyph)
+
+### 7. 📷 CRIMSON GLITCH (`glitch/index.html`)
+* Gerador de imagens locais sem IA para fazer artes tipo analog horror (Sem IA, tudo é geração prodcedural) ele tem vários estilos de artes como The Painter, The Catalog Mandela e muitos outros para você fazer **artes** e **banners**.
+* Geração procedural de pixels sem nenhum tipo de IA, além de filtros e outras coisas para te ajudar * : (https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/glitch/)
 
 ---
 
