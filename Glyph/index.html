@@ -36,7 +36,7 @@
     box-shadow: 0 0 12px rgba(217, 20, 50, 0.35);
   }
   .crimson-card {
-    width: 100%; max-width: 440px; max-height: 90dvh;
+    position: relative; width: 100%; max-width: 440px; max-height: 90dvh;
     background: var(--card-bg); border: 2px solid var(--neon-border);
     border-radius: 22px; padding: 16px 18px;
     box-shadow: 0 0 35px rgba(217, 20, 50, 0.28);
@@ -51,7 +51,6 @@
     font-size: 0.66rem; letter-spacing: 2.5px; color: #d6b8bc;
     margin-top: 2px; text-transform: uppercase;
   }
-
   .field-label {
     font-size: 0.66rem; font-weight: 800; letter-spacing: 1.5px;
     color: var(--label-pink); text-transform: uppercase; margin-bottom: 3px;
@@ -68,7 +67,7 @@
     width: 100%; height: 165px; background: #050001;
     border: 1.5px solid #590a16; border-radius: 12px;
     padding: 6px; overflow: auto; font-family: monospace;
-    font-size: 6px; line-height: 1; letter-spacing: 0;
+    font-size: 6px; line-height: 1.05; letter-spacing: 0;
     color: #ff2a4b; white-space: pre; text-align: center;
     display: grid; place-items: center;
   }
@@ -92,10 +91,13 @@
     text-align: center; font-size: 0.62rem; color: var(--text-muted);
     line-height: 1.3; margin-top: 2px;
   }
-  #ghostStage { position: fixed; left: -9999px; top: 0; opacity: 0.01; pointer-events: none; }
+  #ghostStage {
+    position: absolute; right: 18px; bottom: 18px;
+    width: 4px; height: 4px; opacity: 0.05;
+    pointer-events: none; overflow: hidden;
+  }
 </style>
 </head>
-
 <body>
   <div class="top-bar">
     <a href="../index.html" class="nav-pill">◀ HUB</a>
@@ -162,10 +164,9 @@
       CRIMSON HUB © DEATHMALTIGI — Source-Available.<br>
       Processamento 100% local no navegador; nenhum arquivo é enviado.
     </p>
+    <div id="ghostStage"></div>
   </main>
-  <div id="ghostStage"></div>
   <canvas id="workCanvas" style="display:none;"></canvas>
-
 <script>
   const modeSelect = document.getElementById('modeSelect');
   const imgControls = document.getElementById('imgControls');
@@ -201,7 +202,7 @@
     const mode = modeSelect.value;
     const isBraille = mode === 'braille';
     const w = isBraille ? cols * 2 : cols;
-    const aspectFix = isBraille ? 1.38 : 0.62;
+    const aspectFix = isBraille ? 1.0 : 0.48;
     const h = Math.max(4, Math.round(w * (srcH / srcW) * aspectFix));
     canvas.width = w; canvas.height = h;
     ctx.clearRect(0, 0, w, h);
@@ -236,10 +237,9 @@
       }
     }
     outputScreen.classList.remove('text-mode');
-    const linesCount = out.split('\n').length;
-    const fitSize = Math.min(Math.floor(340 / cols), Math.floor(148 / Math.max(1, linesCount)));
-    outputScreen.style.fontSize = Math.max(3, Math.min(8, fitSize)) + "px";
-    outputScreen.style.lineHeight = "1";
+    const fSize = Math.max(3.5, Math.min(7.5, +(320 / cols).toFixed(1)));
+    outputScreen.style.fontSize = fSize + "px";
+    outputScreen.style.lineHeight = (fSize * 1.05) + "px";
     outputScreen.textContent = out;
   }
 
@@ -272,7 +272,6 @@
       if (loadedImg) renderSource(loadedImg, loadedImg.naturalWidth, loadedImg.naturalHeight);
     }
   }
-
   function processText() {
     stopGifLoop(); gifPlaying = false;
     gifPlayBtn.style.display = 'none'; animExportBtn.style.display = 'none';
@@ -356,7 +355,6 @@
     img.src = blobUrl;
     ghostStage.appendChild(img);
   });
-
   document.getElementById('copyBtn').addEventListener('click', () => {
     navigator.clipboard.writeText(outputScreen.textContent);
     const btn = document.getElementById('copyBtn');
@@ -418,4 +416,3 @@
 </script>
 </body>
 </html>
-
