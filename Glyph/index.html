@@ -51,6 +51,7 @@
     font-size: 0.66rem; letter-spacing: 2.5px; color: #d6b8bc;
     margin-top: 2px; text-transform: uppercase;
   }
+
   .field-label {
     font-size: 0.66rem; font-weight: 800; letter-spacing: 1.5px;
     color: var(--label-pink); text-transform: uppercase; margin-bottom: 3px;
@@ -69,11 +70,12 @@
     padding: 6px; overflow: auto; font-family: monospace;
     font-size: 6px; line-height: 1.05; letter-spacing: 0;
     color: #ff2a4b; white-space: pre; text-align: center;
-    display: grid; place-items: center;
+    -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    display: flex; align-items: center; justify-content: center;
   }
   .ascii-screen.text-mode {
     font-size: 1.05rem; line-height: 1.4; white-space: pre-wrap;
-    word-break: break-word; font-family: inherit;
+    word-break: break-word; font-family: inherit; margin: auto;
   }
   .btn-primary {
     width: 100%; background: var(--btn-red); color: #fff;
@@ -98,6 +100,7 @@
   }
 </style>
 </head>
+
 <body>
   <div class="top-bar">
     <a href="../index.html" class="nav-pill">◀ HUB</a>
@@ -167,6 +170,7 @@
     <div id="ghostStage"></div>
   </main>
   <canvas id="workCanvas" style="display:none;"></canvas>
+
 <script>
   const modeSelect = document.getElementById('modeSelect');
   const imgControls = document.getElementById('imgControls');
@@ -237,7 +241,9 @@
       }
     }
     outputScreen.classList.remove('text-mode');
-    const fSize = Math.max(3.5, Math.min(7.5, +(320 / cols).toFixed(1)));
+    const screenW = Math.max(240, outputScreen.clientWidth - 16);
+    const charRatio = isBraille ? 0.62 : 0.60;
+    const fSize = Math.max(2.6, Math.min(7.5, +(screenW / (cols * charRatio)).toFixed(2)));
     outputScreen.style.fontSize = fSize + "px";
     outputScreen.style.lineHeight = (fSize * 1.05) + "px";
     outputScreen.textContent = out;
@@ -272,6 +278,7 @@
       if (loadedImg) renderSource(loadedImg, loadedImg.naturalWidth, loadedImg.naturalHeight);
     }
   }
+
   function processText() {
     stopGifLoop(); gifPlaying = false;
     gifPlayBtn.style.display = 'none'; animExportBtn.style.display = 'none';
@@ -355,6 +362,7 @@
     img.src = blobUrl;
     ghostStage.appendChild(img);
   });
+
   document.getElementById('copyBtn').addEventListener('click', () => {
     navigator.clipboard.writeText(outputScreen.textContent);
     const btn = document.getElementById('copyBtn');
@@ -416,3 +424,4 @@
 </script>
 </body>
 </html>
+
