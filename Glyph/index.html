@@ -114,9 +114,9 @@
     <div>
       <label class="field-label" for="modeSelect">SELECIONE O MODO</label>
       <select id="modeSelect">
-        <option value="braille">Imagem/GIF → Braille Ultra-HD (2x4)</option>
-        <option value="ascii">Imagem/GIF → ASCII Clássico</option>
-        <option value="ansi">Imagem/GIF → Blocos ANSI Sólidos</option>
+        <option value="braille">Mídia → Braille Ultra-HD (2x4)</option>
+        <option value="ascii">Mídia → ASCII Clássico</option>
+        <option value="ansi">Mídia → Blocos ANSI Sólidos</option>
         <option value="zalgo">Texto → Zalgo / Analog Horror</option>
         <option value="runic">Texto → Rúnico / Arcano</option>
         <option value="gothic">Texto → Gótico Sombrio</option>
@@ -150,12 +150,12 @@
     </div>
 
     <div class="ascii-screen" id="outputScreen">
-      <div id="asciiInner" class="text-mode">CARREGUE UMA IMAGEM OU GIF ABAIXO</div>
+      <div id="asciiInner" class="text-mode">CARREGUE IMAGEM, GIF OU VÍDEO ABAIXO</div>
     </div>
 
-    <input type="file" id="imgInput" accept="image/*,video/mp4,video/webm" style="display:none;">
-    <button class="btn-primary" id="mainActionBtn">CARREGAR IMAGEM / GIF</button>
-    <button class="btn-primary btn-secondary" id="gifPlayBtn" style="display:none;">⏸ PAUSAR GIF (LOOP)</button>
+    <input type="file" id="imgInput" accept="image/*,video/*" style="display:none;">
+    <button class="btn-primary" id="mainActionBtn">CARREGAR IMAGEM / GIF / VÍDEO</button>
+    <button class="btn-primary btn-secondary" id="gifPlayBtn" style="display:none;">⏸ PAUSAR LOOP</button>
 
     <div class="row-2">
       <button class="btn-primary btn-secondary" id="copyBtn">COPIAR TEXTO</button>
@@ -256,15 +256,19 @@
     } else if (loadedVideo && loadedVideo.readyState >= 2) {
       renderSource(loadedVideo, loadedVideo.videoWidth, loadedVideo.videoHeight);
       gifTimer = setTimeout(stepAnimation, 65);
+    } else if (loadedImg && loadedImg.complete) {
+      renderSource(loadedImg, loadedImg.naturalWidth, loadedImg.naturalHeight);
+      gifTimer = setTimeout(stepAnimation, 65);
     }
   }
 
   function processImage() {
     stopGifLoop();
-    if (isAnimatedFile) {
+    const hasMedia = gifFrameImgs.length > 0 || loadedVideo !== null || loadedImg !== null;
+    if (hasMedia) {
       gifPlayBtn.style.display = 'block';
-      animExportBtn.style.display = 'block';
-      gifPlayBtn.textContent = gifPlaying ? '⏸ PAUSAR GIF (LOOP)' : '▶ PLAY GIF (LOOP)';
+      animExportBtn.style.display = isAnimatedFile ? 'block' : 'none';
+      gifPlayBtn.textContent = gifPlaying ? '⏸ PAUSAR LOOP' : '▶ PLAY LOOP';
       if (gifPlaying) {
         if (loadedVideo) loadedVideo.play();
         stepAnimation();
@@ -273,11 +277,12 @@
         renderSource(cur.img, cur.img.naturalWidth, cur.img.naturalHeight);
       } else if (loadedVideo) {
         renderSource(loadedVideo, loadedVideo.videoWidth, loadedVideo.videoHeight);
+      } else if (loadedImg) {
+        renderSource(loadedImg, loadedImg.naturalWidth, loadedImg.naturalHeight);
       }
     } else {
       gifPlayBtn.style.display = 'none';
       animExportBtn.style.display = 'none';
-      if (loadedImg) renderSource(loadedImg, loadedImg.naturalWidth, loadedImg.naturalHeight);
     }
   }
 
@@ -296,13 +301,13 @@
           disposal = (bytes[p + 1] >> 2) & 7;
           delay = Math.max(40, ((bytes[p + 3] << 8) | bytes[p + 2]) * 10);
         }
-        while (bytes[p] > 0) p += bytes[p] + 1;
+        while (p < bytes.length && bytes[p] > 0) p += bytes[p] + 1;
         p++;
       } else if (bytes[p] === 0x2C) {
         const start = extStart >= 0 ? extStart : p;
         const lct = (bytes[p + 9] & 0x80) ? 3 * (1 << ((bytes[p + 9] & 7) + 1)) : 0;
         p += 10 + lct + 1;
-        while (bytes[p] > 0) p += bytes[p] + 1;
+        while (p < bytes.length && bytes[p] > 0) p += bytes[p] + 1;
         p++;
         const slice = bytes.slice(start, p);
         const single = new Uint8Array(head.length + slice.length + 1);
@@ -345,14 +350,14 @@
     const isText = ['zalgo', 'runic', 'gothic'].includes(modeSelect.value);
     imgControls.style.display = isText ? 'none' : 'block';
     txtControls.style.display = isText ? 'block' : 'none';
-    mainActionBtn.textContent = isText ? 'REGENERAR GLITCH' : 'CARREGAR IMAGEM / GIF';
+    mainActionBtn.textContent = isText ? 'REGENERAR GLITCH' : 'CARREGAR IMAGEM / GIF / VÍDEO';
     asciiInner.style.color = colorSelect.value;
     if (isText) processText();
     else if (loadedImg || loadedVideo || gifFrameImgs.length > 0) processImage();
-    else { asciiInner.classList.add('text-mode'); asciiInner.textContent = "CARREGUE UMA IMAGEM OU GIF ABAIXO"; }
+    else { asciiInner.classList.add('text-mode'); asciiInner.textContent = "CARREGUE IMAGEM, GIF OU VÍDEO ABAIXO"; }
   }
 
-  gifPlayBtn.addEventListener('click', () => { gifPlaying = !gifPlaying; processImage(); });
+  gifPlayBtn.addEventListener('click', () => { isAnimatedFile = true; gifPlaying = !gifPlaying; processImage(); });
   modeSelect.addEventListener('change', updateUI);
   colorSelect.addEventListener('change', updateUI);
   resRange.addEventListener('input', () => { resVal.textContent = resRange.value; if (!gifPlaying) processImage(); });
@@ -393,16 +398,48 @@
       }
     }
 
-    if (sig.includes('ftyp')) {
+    if (sig.startsWith('RIFF') && sig.includes('WEBP') && 'ImageDecoder' in window) {
+      try {
+        const dec = new ImageDecoder({ data: buf, type: 'image/webp' });
+        await dec.tracks.ready;
+        const count = Math.min(dec.tracks.selectedTrack.frameCount, 100);
+        if (count > 1) {
+          const comp = document.createElement('canvas');
+          const cCtx = comp.getContext('2d');
+          for (let i = 0; i < count; i++) {
+            const { image } = await dec.decode({ frameIndex: i });
+            if (i === 0) { comp.width = image.displayWidth; comp.height = image.displayHeight; }
+            cCtx.drawImage(image, 0, 0);
+            const snap = new Image(); snap.src = comp.toDataURL();
+            await snap.decode().catch(() => {});
+            gifFrameImgs.push({ img: snap, delay: Math.max(40, Math.round((image.duration || 80000) / 1000)) });
+            image.close();
+          }
+          loadedImg = gifFrameImgs[0].img; isAnimatedFile = true; gifPlaying = true;
+          processImage(); return;
+        }
+      } catch (err) {}
+    }
+
+    const isEbml = bytes[0] === 0x1A && bytes[1] === 0x45 && bytes[2] === 0xDF && bytes[3] === 0xA3;
+    const isOgg = sig.startsWith('OggS');
+    const isAvi = sig.startsWith('RIFF') && sig.includes('AVI ');
+    if (sig.includes('ftyp') || isEbml || isOgg || isAvi || file.type.startsWith('video/')) {
+      const vidMime = isEbml ? 'video/webm' : isOgg ? 'video/ogg' : (file.type || 'video/mp4');
       const vid = document.createElement('video');
-      vid.src = URL.createObjectURL(new Blob([buf], { type: 'video/mp4' }));
+      vid.src = URL.createObjectURL(new Blob([buf], { type: vidMime }));
       vid.muted = true; vid.loop = true; vid.playsInline = true;
       vid.onloadeddata = () => { loadedVideo = vid; isAnimatedFile = true; gifPlaying = true; processImage(); };
+      vid.onerror = () => { asciiInner.textContent = "CODEC NÃO SUPORTADO"; };
       return;
     }
 
     const img = new Image();
-    img.onload = () => { loadedImg = img; processImage(); };
+    img.onload = () => {
+      loadedImg = img;
+      isAnimatedFile = file.name.toLowerCase().endsWith('.gif') || file.type === 'image/gif';
+      processImage();
+    };
     img.onerror = () => { asciiInner.textContent = "FORMATO NÃO SUPORTADO"; };
     img.src = URL.createObjectURL(file);
   });
