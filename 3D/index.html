@@ -178,7 +178,7 @@ document.getElementById('rom-input').addEventListener('change', async (e) => {
   const cdnBase = 'https://cdn.' + 'emulatorjs.org/stable/data/';
   const vbRomFile = new File([extData.blob], baseName + '.vb', { type: 'application/octet-stream' });
   window.EJS_player = '#game';
-  window.EJS_core = sys === 'n64' ? 'mupen64plus_next' : (sys === 'vb' ? 'beetle_vb' : sys);
+  window.EJS_core = sys === 'n64' ? 'mupen64plus_next' : sys;
   window.EJS_gameUrl = sys === 'vb' ? URL.createObjectURL(vbRomFile) : URL.createObjectURL(rawFile);
   window.EJS_fileName = sys === 'vb' ? baseName + '.vb' : rawFile.name;
   window.EJS_gameName = baseName;
