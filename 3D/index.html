@@ -176,6 +176,7 @@ document.getElementById('rom-input').addEventListener('change', async (e) => {
   window.EJS_player = '#game';
   window.EJS_core = sys === 'n64' ? 'mupen64plus_next' : sys;
   window.EJS_gameUrl = URL.createObjectURL(gameFile);
+  window.EJS_fileName = sys === 'vb' ? baseName + '.vb' : cleanName;
   window.EJS_gameName = baseName;
   window.EJS_color = '#d91432';
   window.EJS_pathtodata = cdnBase;
