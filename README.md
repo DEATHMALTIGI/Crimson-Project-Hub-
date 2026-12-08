@@ -44,10 +44,6 @@ Exportação rápida para área de transferência, imagem **PNG** e gravação d
 *Gerador de imagens locais sem IA para fazer artes tipo analog horror (Sem IA, tudo é geração prodcedural) ele tem vários estilos de artes como The Painter, The Catalog Mandela e muitos outros para você fazer **artes** e **banners**.*
   *Geração procedural de pixels sem nenhum tipo de IA, além de filtros e outras coisas para te ajudar* : (https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/glitch/)
 
-### 8. 🎮🕹 CRIMSON3D (`3D/index.html`)
-* Um emulador, agora de consoles 3D como **Nintendo 64**, **Sega Master System** e muitos outros! *
----*Todos os consoles são antigos, como meu trabalho é web, não deu pra adicionar mais consoles* : (https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/3D/)
-
 ## 📜 Licença & Termos de Uso
 **Source Available — Personal Use Only**  
 © **DEATHMALTIGI** (*DeathWega / Maltigi Crimson*). Todos os direitos reservados. O código-fonte está disponível para estudo e uso pessoal; redistribuição comercial ou hospedagem de mídias protegidas por direitos autorais não são permitidas.
