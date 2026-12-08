@@ -35,16 +35,18 @@ Estúdio musical procedural e matemático **100% offline** via Web Audio API:
 * Estrutura dinâmica em 5 fases (`INTRO`, `CONSTRUÇÃO`, `PRÉ-DROP`, `DROP`, `FINAL`), duração livre (`00:10` a `60:00`), BPM ajustável (`50` a `195`) e exportação MP3 `44.1kHz` com Tags ID3v2.3 via `lamejs`.(https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/Beatmaker/)
 
 ### 6. 🔡 CRIMSON GLYPH (`glyph/index.html`)
-Conversor visual de arte textual e gerador de tipografia sombria/glitch:
-* Converte imagens locais, GIFs animados (com leitura real de bytes e loop contínuo) e vídeos curtos para **Braille Ultra-HD (2x4)**, **ASCII Clássico** e **Blocos ANSI Sólidos**.
-* Controles em tempo real de densidade, brilho e paleta neon, além de gerador de texto **Zalgo / Analog Horror**, **Rúnico** e **Gótico**.
-* Exportação rápida para área de transferência, imagem **PNG** e gravação de animação ASCII em **`.webm`** : (https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/Glyph)
+*Conversor visual de arte textual e gerador de tipografia sombria/glitch:
+Converte imagens locais, GIFs animados (com leitura real de bytes e loop contínuo) e vídeos curtos para **Braille Ultra-HD (2x4)**, **ASCII Clássico** e **Blocos ANSI Sólidos**.
+Controles em tempo real de densidade, brilho e paleta neon, além de gerador de texto **Zalgo / Analog Horror**, **Rúnico** e **Gótico**.*
+Exportação rápida para área de transferência, imagem **PNG** e gravação de animação ASCII em **`.webm`** : (https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/Glyph)
 
 ### 7. 📷 CRIMSON GLITCH (`glitch/index.html`)
-* Gerador de imagens locais sem IA para fazer artes tipo analog horror (Sem IA, tudo é geração prodcedural) ele tem vários estilos de artes como The Painter, The Catalog Mandela e muitos outros para você fazer **artes** e **banners**.
-* Geração procedural de pixels sem nenhum tipo de IA, além de filtros e outras coisas para te ajudar * : (https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/glitch/)
+*Gerador de imagens locais sem IA para fazer artes tipo analog horror (Sem IA, tudo é geração prodcedural) ele tem vários estilos de artes como The Painter, The Catalog Mandela e muitos outros para você fazer **artes** e **banners**.*
+  *Geração procedural de pixels sem nenhum tipo de IA, além de filtros e outras coisas para te ajudar* : (https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/glitch/)
 
----
+### 8. 🎮🕹 CRIMSON3D (`3D/index.html`)
+* Um emulador, agora de consoles 3D como **Nintendo 64**, **Sega Master System** e muitos outros! *
+---*Todos os consoles são antigos, como meu trabalho é web, não deu pra adicionar mais consoles* : (https://DEATHMALTIGI.github.io/Crimson-Project-Hub-/3D/)
 
 ## 📜 Licença & Termos de Uso
 **Source Available — Personal Use Only**  
