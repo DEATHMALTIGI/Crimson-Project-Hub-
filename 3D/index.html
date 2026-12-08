@@ -23,18 +23,17 @@
     #emu-hud{height:38px;background:#0d0204;border-bottom:1px solid #d91432;display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:4px;z-index:130;overflow-x:auto}
     .hud-btn{background:#b80b25;color:#fff;border:1px solid #ff2a4b;border-radius:6px;padding:4px 8px;font-size:.64rem;font-weight:700;cursor:pointer;white-space:nowrap}
     .hud-btn.on{background:#ff2a4b;color:#080001;box-shadow:0 0 10px #ff2a4b}
-    #game-wrap{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
-    #game{width:100%;height:100%}
-    #game div{background:transparent!important}
-    .rot-2d #game canvas{transform:rotate(90deg) scale(0.75)}
-    .rot-vr #game canvas{transform:rotate(90deg) scale(0.75);filter:contrast(1.35) sepia(1) hue-rotate(-50deg) saturate(6)}
+    #game-wrap{flex:1;position:relative;width:100%;height:calc(100dvh - 38px);overflow:hidden;background:#000}
+    #game{width:100%!important;height:100%!important}
+    .rot-2d #game canvas{transform:rotate(90deg) scale(0.75)!important}
+    .rot-vr #game canvas{transform:rotate(90deg) scale(0.75)!important;filter:contrast(1.4) sepia(1) hue-rotate(-50deg) saturate(7)!important}
     .modal-bg{display:none;position:fixed;inset:0;background:rgba(8,0,1,.94);z-index:250;align-items:center;justify-content:center;padding:14px}
     .modal-box{width:100%;max-width:410px;background:#120205;border:1.5px solid #ff2a4b;border-radius:14px;padding:16px;text-align:center;box-shadow:0 0 25px rgba(255,42,75,.35)}
     .tab-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
     .slot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-height:170px;overflow-y:auto;margin:8px 0;padding:2px}
     .slot-btn{background:#1f0409;border:1px solid #8f0d21;color:#fff;padding:7px 2px;border-radius:6px;font-size:.64rem;cursor:pointer}
     .slot-btn.active{background:#b80b25;border-color:#ff2a4b;font-weight:800}
-    @media (orientation:landscape){#emu-hud{height:32px}.hud-btn{padding:3px 7px;font-size:.6rem}}
+    @media (orientation:landscape){#emu-hud{height:32px}#game-wrap{height:calc(100dvh - 32px)}.hud-btn{padding:3px 7px;font-size:.6rem}}
   </style>
 </head>
 <body>
@@ -130,24 +129,6 @@ function isSnes3D(buf) {
   const valid = [0x13,0x14,0x15,0x1A,0xF3,0xF5,0xF6,0xF9,0x03,0x05];
   return valid.includes(buf[hdr + 0x7FD6] || 0) || valid.includes(buf[hdr + 0xFFD6] || 0);
 }
-function getConsoleButtons(sys) {
-  const base = { play: true, pause: true, restart: true, mute: true, settings: true, fullscreen: true, saveState: false, loadState: false, screenRecord: false, gamepad: true, cheat: false, volume: true, saveSavFiles: false, loadSavFiles: false };
-  if (sys === 'vb') {
-    window.EJS_VirtualGamepadSettings = [
-      { type: 'dpad', location: 'left', left: '5%', top: '42%', joystickInput: false, inputValues: ['up','down','left','right'] },
-      { type: 'dpad', location: 'right', right: '5%', top: '42%', joystickInput: false, inputValues: ['r_up','r_down','r_left','r_right'] },
-      { type: 'button', text: 'A', id: 'a', location: 'right', right: '18%', bottom: '12%', input_value: 8 },
-      { type: 'button', text: 'B', id: 'b', location: 'right', right: '6%', bottom: '12%', input_value: 0 },
-      { type: 'button', text: 'L', id: 'l', location: 'left', left: '6%', top: '12%', input_value: 10 },
-      { type: 'button', text: 'R', id: 'r', location: 'right', right: '6%', top: '12%', input_value: 11 },
-      { type: 'button', text: 'SELECT', id: 'sel', location: 'center', left: '38%', bottom: '8%', input_value: 2 },
-      { type: 'button', text: 'START', id: 'sta', location: 'center', left: '52%', bottom: '8%', input_value: 3 }
-    ];
-  } else if (sys === 'n64') {
-    window.EJS_defaultControls = { 0: { 0:{value:'z'}, 1:{value:'x'}, 2:{value:'c'}, 3:{value:'enter'}, 4:{value:'up'}, 5:{value:'down'}, 6:{value:'left'}, 7:{value:'right'}, 8:{value:'a'}, 9:{value:'s'}, 10:{value:'q'}, 11:{value:'e'}, 16:{value:'i'}, 17:{value:'k'}, 18:{value:'j'}, 19:{value:'l'} } };
-  }
-  return base;
-}
 function crimsonAlert(title, msg) {
   document.getElementById('alert-title').textContent = title;
   document.getElementById('alert-msg').textContent = msg;
@@ -159,10 +140,11 @@ document.getElementById('rom-input').addEventListener('change', async (e) => {
   const extData = rawFile.name.toLowerCase().endsWith('.zip') ? await unzipFirstRom(rawFile) : { name: rawFile.name, blob: rawFile };
   const ext = extData.name.split('.').pop().toLowerCase();
   const cleanName = extData.name.replace(/[^a-zA-Z0-9._-]/g, '');
+  const fullCheck = (cleanName + ' ' + rawFile.name).toLowerCase();
   if (BLOCKED_2D.includes(ext)) return crimsonAlert('BARREIRA ANTI-2D', 'Consoles 2D clássicos são bloqueados no CRIMSON 3D.');
   let sys = document.getElementById('sys-select').value;
   if (sys === 'auto') {
-    if (['vb','vboy'].includes(ext) || VB_LIST.some(v => cleanName.toLowerCase().includes(v))) sys = 'vb';
+    if (['vb','vboy'].includes(ext) || VB_LIST.some(v => fullCheck.includes(v))) sys = 'vb';
     else if (['n64','z64','v64'].includes(ext)) sys = 'n64';
     else if (['nds'].includes(ext)) sys = 'nds';
     else if (['psp','cso','pbp'].includes(ext)) sys = 'psp';
@@ -173,38 +155,41 @@ document.getElementById('rom-input').addEventListener('change', async (e) => {
   }
   if (sys === 'snes') {
     const arr = new Uint8Array(await extData.blob.arrayBuffer());
-    if (!isSnes3D(arr) && !cleanName.toLowerCase().includes('64')) return crimsonAlert('BARREIRA ANTI-2D', 'Jogo SNES sem chip 3D (Super FX / Cx4 / DSP) bloqueado.');
+    if (!isSnes3D(arr) && !fullCheck.includes('64')) return crimsonAlert('BARREIRA ANTI-2D', 'Jogo SNES sem chip 3D (Super FX / Cx4 / DSP) bloqueado.');
   }
   currentSys = sys; currentGame = cleanName;
-  const finalName = sys === 'vb' && !cleanName.toLowerCase().endsWith('.vb') ? cleanName + '.vb' : cleanName;
-  const blobUrl = URL.createObjectURL(extData.blob) + '#' + finalName;
+  const baseName = cleanName.replace(/\.[^/.]+$/, '') || 'game';
+  const finalName = sys === 'vb' ? baseName + '.vb' : cleanName;
+  const cleanBlob = new Blob([await extData.blob.arrayBuffer()], { type: 'application/octet-stream' });
+  const blobUrl = URL.createObjectURL(cleanBlob);
   document.getElementById('menu-card').style.display = 'none';
   document.getElementById('emu-screen').style.display = 'flex';
   if (sys === 'vb') document.getElementById('btn-vb-rot').style.display = 'inline-block';
   if (document.getElementById('ori-mode').value === 'land') forceLandscape();
+
   const gfxScale = document.getElementById('gfx-mode').value;
   window.EJS_player = '#game';
-  window.EJS_core = sys === 'n64' ? 'mupen64plus_next' : sys;
+  window.EJS_core = sys === 'n64' ? 'mupen64plus_next' : (sys === 'vb' ? 'beetle_vb' : sys);
   window.EJS_gameUrl = blobUrl;
+  window.EJS_gameName = baseName;
   window.EJS_fileName = finalName;
   window.EJS_color = '#d91432';
   window.EJS_pathtodata = 'https://emulatorjs.org';
   window.EJS_startOnLoaded = true;
-  window.EJS_Buttons = getConsoleButtons(sys);
   window.EJS_defaultOptions = {
     'mupen64plus-cpucore': 'dynamic_recompiler', 'mupen64plus-rdp-plugin': 'gliden64',
     'mupen64plus-rsp-plugin': 'hle', 'mupen64plus-43screensize': gfxScale === '2' ? '640x480' : '320x240',
-    'mupen64plus-EnableFBEmulation': 'False', 'mupen64plus-CopyColorToRDRAM': 'Off'
+    'mupen64plus-EnableFBEmulation': 'False', 'mupen64plus-CopyColorToRDRAM': 'Off',
+    'vb_anaglyph_preset': 'disabled', 'vb_color_mode': 'black & red'
   };
   const s = document.createElement('script');
   s.src = 'https://emulatorjs.org';
   s.onerror = () => {
     const isContent = location.protocol === 'content:';
-    crimsonAlert('BLOQUEIO DE REDE', isContent ? 'O modo content:// (ZArchiver) bloqueia scripts externos. Abra pelo GitHub Pages ou extraia o arquivo.' : 'Falha ao conectar na CDN do EmulatorJS.');
+    crimsonAlert('BLOQUEIO DE REDE', isContent ? 'O modo content:// (ZArchiver) bloqueia scripts externos. Abra pelo GitHub Pages.' : 'Falha ao conectar na CDN do EmulatorJS.');
   };
   document.body.appendChild(s);
 });
-
 function toggleTurbo() {
   turboOn = !turboOn;
   const btn = document.getElementById('btn-turbo');
@@ -221,13 +206,13 @@ async function forceLandscape() {
     if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
   } catch (e) {}
 }
+
 function toggleVBRot() {
   const wrap = document.getElementById('game-wrap'), btn = document.getElementById('btn-vb-rot');
   vbState = (vbState + 1) % 3;
   wrap.className = vbState === 1 ? 'rot-2d' : (vbState === 2 ? 'rot-vr' : '');
   btn.textContent = vbState === 0 ? 'GIRAR: NORMAL' : (vbState === 1 ? 'GIRAR: 2D' : 'GIRAR: 3D VR');
 }
-
 function getHwId() {
   const ua = navigator.userAgent;
   let base = /Xiaomi|Redmi|POCO/i.test(ua) ? 3000n : (/Android/i.test(ua) ? 1000n : (/iPhone|iPad/i.test(ua) ? 2000n : 4000n));
