@@ -19,7 +19,6 @@
     .btn-main{width:100%;background:#b80b25;color:#fff;border:1px solid #ff2a4b;border-radius:10px;padding:12px;font-size:.86rem;font-weight:800;letter-spacing:1.2px;box-shadow:0 4px 0 #5e0411;cursor:pointer;margin-bottom:10px}
     .btn-main:active{transform:translateY(3px);box-shadow:0 1px 0 #5e0411}
     .legal{font-size:.58rem;line-height:1.3;color:#9e6b73}
-
     #emu-screen{display:none;position:fixed;inset:0;background:#000;z-index:100;flex-direction:column}
     #emu-hud{height:38px;background:#0d0204;border-bottom:1px solid #d91432;display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:4px;z-index:130;overflow-x:auto}
     .hud-btn{background:#b80b25;color:#fff;border:1px solid #ff2a4b;border-radius:6px;padding:4px 8px;font-size:.64rem;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -37,7 +36,6 @@
     @media (orientation:landscape){#emu-hud{height:32px}#game-wrap{height:calc(100dvh - 32px)}.hud-btn{padding:3px 7px;font-size:.6rem}}
   </style>
 </head>
-
 <body>
   <nav class="top-nav">
     <a href="../index.html" class="pill-btn">HUB</a>
@@ -68,7 +66,6 @@
     <button class="btn-main" onclick="document.getElementById('rom-input').click()">INSERIR JOGO 3D</button>
     <p class="legal">CRIMSON HUB &copy; DEATHMALTIGI &mdash; Source-Available (Personal Use Only &bull; No Distribution).<br>Nenhuma ROM é hospedada. Backups .savb são vinculados ao aparelho, sendo proibida sua redistribuição.</p>
   </main>
-
   <section id="emu-screen">
     <header id="emu-hud">
       <button class="hud-btn" onclick="location.reload()">SAIR</button>
@@ -103,10 +100,10 @@
       <button class="btn-main" style="margin:0;padding:10px" onclick="document.getElementById('modal-alert').style.display='none'">ENTENDIDO</button>
     </div>
   </div>
-
 <script>
 const VB_LIST = ['mario clash','wario land','red alarm','teleroboxer','galactic pinball','vertical force','jack bros','panic bomber','3d tetris','golf','baseball','tennis','insmouse','sd gundam','space squash','v-tetris','virtual bowling','virtual fishing','virtual lab','virtual league','waterworld','nester'];
 const BLOCKED_2D = ['nes','gb','gbc','gba','sms','gg','md','gen','pce','2600','lynx','ngp','ws'];
+const ALLOWED_EXTS = ['vb','vboy','n64','z64','v64','iso','bin','cue','chd','pbp','cso','nds','cdi','gdi','32x','sfc','smc','002'];
 let currentGame = '', currentSys = '', vbState = 0, turboOn = false, savTab = 'local', selectedSlot = 1;
 
 async function inspectZipRom(file) {
@@ -138,7 +135,6 @@ function isSnes3D(buf) {
   const valid = [0x13,0x14,0x15,0x1A,0xF3,0xF5,0xF6,0xF9,0x03,0x05];
   return valid.includes(buf[hdr + 0x7FD6] || 0) || valid.includes(buf[hdr + 0xFFD6] || 0);
 }
-
 function crimsonAlert(title, msg) {
   document.getElementById('alert-title').textContent = title;
   document.getElementById('alert-msg').textContent = msg;
@@ -147,15 +143,18 @@ function crimsonAlert(title, msg) {
 
 document.getElementById('rom-input').addEventListener('change', async (e) => {
   const rawFile = e.target.files[0]; if (!rawFile) return;
+  e.target.value = '';
   const extData = rawFile.name.toLowerCase().endsWith('.zip') ? await inspectZipRom(rawFile) : { name: rawFile.name, blob: rawFile };
   const fileOnly = extData.name.split('/').pop();
-  const ext = fileOnly.split('.').pop().toLowerCase();
+  const ext = fileOnly.includes('.') ? fileOnly.split('.').pop().toLowerCase() : '';
   const cleanName = fileOnly.replace(/[^a-zA-Z0-9._-]/g, '') || 'game.bin';
   const fullCheck = (cleanName + ' ' + rawFile.name).toLowerCase();
+  const isKnownVB = VB_LIST.some(v => fullCheck.includes(v));
   if (BLOCKED_2D.includes(ext)) return crimsonAlert('BARREIRA ANTI-2D', 'Consoles 2D clássicos são bloqueados no CRIMSON 3D.');
+  if (!ALLOWED_EXTS.includes(ext) && !isKnownVB) return crimsonAlert('EXTENSÃO INVÁLIDA', `O formato "${ext ? '.' + ext : 'desconhecido'}" não é uma ROM ou ISO 3D suportada.`);
   let sys = document.getElementById('sys-select').value;
   if (sys === 'auto') {
-    if (['vb','vboy'].includes(ext) || VB_LIST.some(v => fullCheck.includes(v))) sys = 'vb';
+    if (['vb','vboy'].includes(ext) || isKnownVB) sys = 'vb';
     else if (['n64','z64','v64'].includes(ext)) sys = 'n64';
     else if (['nds'].includes(ext)) sys = 'nds';
     else if (['psp','cso','pbp'].includes(ext)) sys = 'psp';
@@ -170,7 +169,6 @@ document.getElementById('rom-input').addEventListener('change', async (e) => {
   }
   currentSys = sys; currentGame = cleanName;
   const baseName = cleanName.replace(/\.[^/.]+$/, '') || 'game';
-
   document.getElementById('menu-card').style.display = 'none';
   document.getElementById('emu-screen').style.display = 'flex';
   if (sys === 'vb') document.getElementById('btn-vb-rot').style.display = 'inline-block';
@@ -180,7 +178,7 @@ document.getElementById('rom-input').addEventListener('change', async (e) => {
   const cdnBase = 'https://cdn.' + 'emulatorjs.org/stable/data/';
   const vbRomFile = new File([extData.blob], baseName + '.vb', { type: 'application/octet-stream' });
   window.EJS_player = '#game';
-  window.EJS_core = sys === 'n64' ? 'mupen64plus_next' : sys;
+  window.EJS_core = sys === 'n64' ? 'mupen64plus_next' : (sys === 'vb' ? 'beetle_vb' : sys);
   window.EJS_gameUrl = sys === 'vb' ? URL.createObjectURL(vbRomFile) : URL.createObjectURL(rawFile);
   window.EJS_fileName = sys === 'vb' ? baseName + '.vb' : rawFile.name;
   window.EJS_gameName = baseName;
@@ -201,7 +199,6 @@ document.getElementById('rom-input').addEventListener('change', async (e) => {
   };
   document.body.appendChild(s);
 });
-
 function toggleTurbo() {
   turboOn = !turboOn;
   const btn = document.getElementById('btn-turbo');
@@ -225,7 +222,6 @@ function toggleVBRot() {
   wrap.className = vbState === 1 ? 'rot-2d' : (vbState === 2 ? 'rot-vr' : '');
   btn.textContent = vbState === 0 ? 'GIRAR: NORMAL' : (vbState === 1 ? 'GIRAR: 2D' : 'GIRAR: 3D VR');
 }
-
 function getHwId() {
   const ua = navigator.userAgent;
   let base = /Xiaomi|Redmi|POCO/i.test(ua) ? 3000n : (/Android/i.test(ua) ? 1000n : (/iPhone|iPad/i.test(ua) ? 2000n : 4000n));
@@ -256,7 +252,6 @@ function renderSlots() {
     grid.appendChild(b);
   }
 }
-
 async function exportSavb() {
   const tag = savTab === 'local' ? `${currentGame}_S${selectedSlot}` : `GLOBAL_S${selectedSlot}`;
   const raw = new TextEncoder().encode(`${currentSys}|${tag}|${Date.now()}`);
@@ -280,4 +275,3 @@ document.getElementById('sav-in').addEventListener('change', async (e) => {
 </script>
 </body>
 </html>
-
